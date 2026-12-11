@@ -1,0 +1,60 @@
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  THÈME : Lagune Ventures (démo SAE, structure fictive)
+ * ─────────────────────────────────────────────────────────────
+ * Direction « enseigne peinte × rapport d'impact » (design/DESIGN.md, validé le 2026-12-09).
+ *
+ * Contrastes vérifiés (WCAG 2.1) :
+ *   encre #17140F sur chaux #F3F1EC ........ 16,3 : 1
+ *   gris mur #5A554C sur chaux ............. 6,6 : 1
+ *   blanc sur vermillon #C8321A ............ 5,4 : 1  (bouton principal, héros)
+ *   vermillon sur chaux .................... 4,7 : 1
+ *   blanc sur bleu enseigne #1E4FA0 ........ 7,8 : 1
+ *   bleu enseigne sur chaux (liens) ........ 6,9 : 1
+ *   jaune pinceau #F2C230 sur bleu ......... 4,7 : 1  (grands chiffres)
+ */
+:root {
+  /* Couleurs */
+  --color-primary: #17140f;        /* Encre : titres, pied de page, boutons secondaires */
+  --color-on-primary: #ffffff;
+  --color-accent: #c8321a;         /* Vermillon enseigne : bouton principal, aplat du héros */
+  --color-accent-dark: #a82a14;
+  --color-on-accent: #ffffff;      /* Blanc sur vermillon : 5,4 : 1 */
+  --color-accent-text: #1e4fa0;    /* Liens (bleu enseigne) */
+  --color-blue: #1e4fa0;           /* Bleu enseigne : aplat du tableau d'impact */
+  --color-sun: #f2c230;            /* Jaune pinceau : chiffres sur le bleu, rare */
+  --color-bg: #f3f1ec;             /* Blanc de chaux */
+  --color-surface: #ffffff;
+  --color-surface-alt: #e8e3d8;    /* Chaux grise */
+  --color-text: #17140f;
+  --color-text-muted: #5a554c;
+  --color-border: rgb(23 20 15 / 0.14);
+  --color-whatsapp: #25d366;
+  --color-success: #2e6b3f;
+  --color-error: #b42318;
+  --color-focus-ring: rgb(30 79 160 / 0.35);
+
+  /* Polices (imports @fontsource dans src/layouts/BaseLayout.astro) */
+  --font-heading: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Échelle typographique (condensée : on peut monter plus haut) */
+  --fs-display: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+  --fs-h1: clamp(2.5rem, 1.7rem + 3.4vw, 4.25rem);
+  --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --fs-h3: clamp(1.4rem, 1.25rem + 0.6vw, 1.75rem);
+  --fs-body: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem);
+  --fs-small: 0.9375rem;
+
+  /* Formes « L'affiche » : angles vifs, traits épais, aucun arrondi ni ombre */
+  --radius: 0;
+  --radius-card: 0;
+  --shadow: none;
+  --stroke: 3px;        /* trait courant */
+  --stroke-bold: 6px;   /* trait d'affiche */
+
+  /* Mise en page : pleine largeur, seules les marges latérales changent */
+  --container: none;
+  --gutter: clamp(1rem, 3.5vw, 3.5rem);
+  --header-h: 3.5rem;
+}

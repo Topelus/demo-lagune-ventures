@@ -1,0 +1,93 @@
+---
+import { site, type Locale } from '../site.config';
+import { nav, routes, useTranslations, whatsappLink } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const c = site.contact;
+const socials = Object.entries(site.social).filter(([, url]) => url) as [string, string][];
+const year = new Date().getFullYear();
+const links = [{ key: 'nav.apply', href: routes.apply }, ...nav];
+---
+<footer class="site-footer">
+  <div class="container site-footer__brand">
+    <p class="site-footer__word" aria-hidden="true">{site.name}</p>
+  </div>
+  <div class="container site-footer__grid">
+    <div class="stack">
+      <p class="site-footer__name">{site.name}</p>
+      <p class="site-footer__muted">{site.tagline[lang]}</p>
+      <a class="site-footer__wa" href={whatsappLink(lang)} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> {t('cta.whatsapp')}
+      </a>
+    </div>
+
+    <div>
+      <h2 class="site-footer__title">{t('footer.links')}</h2>
+      <ul class="site-footer__links">
+        {links.map((l) => <li><a href={l.href[lang]}>{t(l.key as any)}</a></li>)}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="site-footer__title">{t('footer.contact')}</h2>
+      <ul class="site-footer__list">
+        <li><Icon name="phone" /><a href={`tel:${c.phone}`}>{c.phoneDisplay}</a></li>
+        <li><Icon name="mail" /><a href={`mailto:${c.email}`}>{c.email}</a></li>
+        <li><Icon name="map-pin" /><a href={c.mapsUrl} target="_blank" rel="noopener">{[c.address.street, c.address.district, c.address.city].filter(Boolean).join(', ')}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="site-footer__title">{t('footer.hours')}</h2>
+      <ul class="site-footer__list">
+        {site.openingHoursDisplay[lang].map((line) => <li><Icon name="clock" />{line}</li>)}
+      </ul>
+      {socials.length > 0 && (
+        <>
+          <h2 class="site-footer__title">{t('footer.follow')}</h2>
+          <ul class="site-footer__social">
+            {socials.map(([name, url]) => (
+              <li><a href={url} target="_blank" rel="noopener" aria-label={name}><Icon name={name} /></a></li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>© {year} {site.name}. {t('footer.rights')} · <a href={routes.privacy[lang]}>{t('footer.privacy')}</a></p>
+    <p class="site-footer__demo">{t('footer.credit')} <a href={site.credit.url} target="_blank" rel="noopener">{site.credit.name}</a>. {t('footer.demo')}</p>
+  </div>
+</footer>
+
+<style>
+  /* Pied de page « L'affiche » : nom en très grand sur toute la largeur, puis colonnes. */
+  .site-footer { background: var(--color-primary); color: var(--color-on-primary); border-top: var(--stroke-bold) solid var(--color-accent); }
+  .site-footer a { color: inherit; }
+  .site-footer :focus-visible { outline-color: var(--color-sun); }
+  .site-footer__brand { container-type: inline-size; padding-top: 2rem; overflow: hidden; }
+  .site-footer__word { font-family: var(--font-heading); font-weight: 700; font-size: 14.7cqi; line-height: 0.85; text-transform: uppercase; white-space: nowrap; color: var(--color-accent); }
+  .site-footer__grid { display: grid; gap: 2rem; padding-block: 2.5rem 2rem; border-bottom: var(--stroke) solid #fff; margin-top: 1.5rem; border-top: var(--stroke) solid #fff; }
+  .site-footer__name { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; }
+  .site-footer__muted { opacity: 0.85; }
+  .site-footer__wa { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 600; }
+  .site-footer__wa :global(svg) { width: 1.4rem; height: 1.4rem; color: var(--color-whatsapp); }
+  .site-footer__title { color: inherit; font-size: 1.25rem; margin-bottom: 0.75rem; }
+  .site-footer__title:not(:first-child) { margin-top: 1.5rem; }
+  .site-footer__links { list-style: none; padding: 0; display: grid; gap: 0.15rem; }
+  .site-footer__links a { display: inline-block; padding-block: 0.35rem; text-decoration: none; font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; }
+  .site-footer__links a:hover { text-decoration: underline; }
+  .site-footer__list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .site-footer__list li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .site-footer__list :global(svg) { flex-shrink: 0; margin-top: 0.3em; color: var(--color-sun); }
+  .site-footer__social { list-style: none; padding: 0; display: flex; gap: 0.5rem; }
+  .site-footer__social a { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid #fff; font-size: 1.25rem; }
+  .site-footer__social a:hover { background: #fff; color: var(--color-primary); }
+  .site-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 1.25rem; font-size: var(--fs-small); color: rgb(255 255 255 / 0.85); }
+  .site-footer__demo { max-width: 40rem; }
+  @media (min-width: 48rem) { .site-footer__grid { grid-template-columns: 1.4fr 0.8fr 1.2fr 1fr; } }
+</style>

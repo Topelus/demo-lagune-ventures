@@ -1,0 +1,145 @@
+---
+/** Partenaires et bailleurs (fictifs) + impact + devenir partenaire (FR + EN). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PartnerLogo from '../components/PartnerLogo.astro';
+import { type Locale } from '../site.config';
+import { routes, whatsappLink } from '../i18n/ui';
+import { partners, partnerCategories, stats, type PartnerCategory } from '../data/content';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+const content = {
+  title: fr ? 'Partenaires et bailleurs' : 'Partners and donors',
+  description: fr
+    ? "Bailleurs, banques, écoles et entreprises : ils financent les programmes de Lagune Ventures et l'entrepreneuriat au Bénin. Devenez partenaire."
+    : 'Donors, banks, schools and companies fund Lagune Ventures programs and entrepreneurship in Benin. Become a partner.',
+  eyebrow: fr ? 'Partenaires' : 'Partners',
+  h1: fr ? 'Ensemble, nous finançons l’entrepreneuriat béninois' : 'Together, we fund entrepreneurship in Benin',
+  lead: fr
+    ? 'Nos programmes sont gratuits pour les entrepreneurs grâce à nos partenaires. Chaque franc investi est suivi et rendu compte, cohorte par cohorte.'
+    : 'Our programs are free for founders thanks to our partners. Every franc is tracked and reported, cohort by cohort.',
+  impactTitle: fr ? 'Un impact mesuré et publié' : 'Measured and published impact',
+  impactText: fr
+    ? 'Chaque année, nous publions un rapport d’impact : emplois créés, chiffre d’affaires des startups, part des femmes et des projets hors de Cotonou. Indicateurs alignés sur les exigences des bailleurs.'
+    : 'Every year we publish an impact report: jobs created, startup revenue, share of women-led and out-of-Cotonou projects. Indicators aligned with donor requirements.',
+  reportCta: fr ? 'Recevoir le rapport d’impact 2025' : 'Get the 2025 impact report',
+  reportMsg: fr ? 'Bonjour, je souhaite recevoir le rapport d’impact 2025 de Lagune Ventures.' : "Hello, I'd like to receive the Lagune Ventures 2025 impact report.",
+  becomeTitle: fr ? 'Devenir partenaire' : 'Become a partner',
+  becomeLead: fr
+    ? 'Fondation, banque, entreprise ou projet de coopération : choisissez la forme d’engagement qui correspond à vos objectifs.'
+    : 'Foundation, bank, company or cooperation project: choose the type of commitment that matches your goals.',
+  options: fr
+    ? [
+        { icon: 'users', title: 'Parrainer une cohorte', text: 'Financez un programme complet, avec un rapport dédié et votre logo sur les supports.' },
+        { icon: 'sprout', title: 'Créer un fonds thématique', text: 'Bourses fléchées vers un secteur ou une région : agriculture au Nord, femmes entrepreneures…' },
+        { icon: 'compass', title: 'Offrir du mentorat', text: 'Vos cadres accompagnent une startup quelques heures par mois.' },
+        { icon: 'target', title: 'Ouvrir vos marchés', text: 'Testez les solutions des startups dans votre entreprise ou votre réseau.' },
+      ]
+    : [
+        { icon: 'users', title: 'Sponsor a cohort', text: 'Fund a full program, with a dedicated report and your logo on all materials.' },
+        { icon: 'sprout', title: 'Create a themed fund', text: 'Grants earmarked for a sector or region: agriculture in the North, women founders…' },
+        { icon: 'compass', title: 'Offer mentoring', text: 'Your managers coach a startup a few hours a month.' },
+        { icon: 'target', title: 'Open your markets', text: 'Pilot startup solutions in your company or network.' },
+      ],
+  contactCta: fr ? 'Prendre rendez-vous' : 'Book a meeting',
+  demo: fr ? 'Les noms et logos de partenaires sont fictifs : sur un vrai site, ils seraient remplacés par ceux de la structure, avec son accord.' : 'Partner names and logos are fictional: on a real site they would be replaced by the organisation’s own, with permission.',
+};
+const categories = Object.keys(partnerCategories) as PartnerCategory[];
+---
+<BaseLayout lang={lang} title={content.title} description={content.description} alternates={routes.partners}>
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h1>{content.h1}</h1>
+      <p>{content.lead}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {categories.map((c) => (
+        <div class="category">
+          <div class="head-row">
+            <h2>{partnerCategories[c].title[lang]}</h2>
+            <p class="category__text">{partnerCategories[c].text[lang]}</p>
+          </div>
+          <div class="logos">
+            {partners.filter((p) => p.category === c).map((p) => <PartnerLogo {...p} />)}
+          </div>
+        </div>
+      ))}
+      <p class="demo-note">{content.demo}</p>
+    </div>
+  </section>
+
+  <section class="section section--ink">
+    <div class="container">
+      <div class="head-row">
+        <h2>{content.impactTitle}</h2>
+        <a class="link-arrow" href={whatsappLink(lang, content.reportMsg)} target="_blank" rel="noopener">{content.reportCta} <Icon name="arrow-right" /></a>
+      </div>
+      <p class="impact__text">{content.impactText}</p>
+      <dl class="impact__stats">
+        {stats.map((s, i) => <div class:list={[`tone-${i}`]}><dt>{s.label[lang]}</dt><dd>{s.value[lang]}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section id="devenir-partenaire" class="section">
+    <div class="container">
+      <div class="head-row">
+        <h2>{content.becomeTitle}</h2>
+      </div>
+      <p class="become__lead">{content.becomeLead}</p>
+      <ol class="options">
+        {content.options.map((o) => (
+          <li>
+            <h3>{o.title}</h3>
+            <p>{o.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <a class="block-link block-link--red" href={routes.contact[lang]}>
+    <span class="block-link__title">{content.contactCta} <Icon name="arrow-right" /></span>
+  </a>
+</BaseLayout>
+
+<style>
+  .category + .category { margin-top: 4rem; }
+  .category .head-row h2 { font-size: clamp(2rem, 1.4rem + 2.5vw, 3.75rem); }
+  .category__text { max-width: 44ch; color: var(--color-text-muted); }
+  .logos { display: grid; gap: 0.75rem; }
+  @media (min-width: 40rem) { .logos { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .logos { grid-template-columns: repeat(3, 1fr); } }
+  .demo-note { margin-top: 2rem; }
+
+  .impact__text { max-width: 56ch; font-size: 1.2rem; color: rgb(255 255 255 / 0.9); margin-bottom: 2rem; }
+  .impact__stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  @media (min-width: 64rem) { .impact__stats { grid-template-columns: repeat(4, 1fr); } }
+  .impact__stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-height: 11rem; padding: 1.25rem; }
+  .impact__stats dd { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.75rem, 1.8rem + 3vw, 5.5rem); line-height: 0.9; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .impact__stats dt { margin-top: 0.5rem; font-weight: 600; }
+  .tone-0 { background: var(--color-blue); color: #fff; } .tone-0 dd { color: var(--color-sun); }
+  .tone-1 { background: var(--color-sun); color: var(--color-primary); }
+  .tone-2 { background: #fff; color: var(--color-primary); }
+  .tone-3 { background: var(--color-accent); color: #fff; }
+
+  .become__lead { max-width: 56ch; font-size: 1.2rem; margin-bottom: 2rem; }
+  .options { list-style: none; padding: 0; display: grid; counter-reset: o; border-top: var(--stroke) solid var(--color-primary); }
+  .options li { counter-increment: o; padding-block: 1.5rem; border-bottom: 1px solid var(--color-primary); }
+  .options li::before { content: counter(o, decimal-leading-zero); display: block; font-family: var(--font-heading); font-weight: 700; font-size: 4rem; line-height: 0.85; color: var(--color-accent); }
+  .options h3 { margin-block: 0.75rem 0.35rem; font-size: 1.9rem; }
+  .options p { color: var(--color-text-muted); }
+  @media (min-width: 64rem) {
+    .options { grid-template-columns: repeat(4, 1fr); border-bottom: var(--stroke) solid var(--color-primary); }
+    .options li { border-bottom: 0; padding: 1.5rem 1.5rem 1.75rem; }
+    .options li:first-child { padding-left: 0; }
+    .options li + li { border-left: 1px solid var(--color-primary); }
+  }
+</style>

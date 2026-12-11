@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import type { Locale } from '../site.config';
+import { routes, useTranslations, whatsappLink } from '../i18n/ui';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const content = {
+  fr: { title: 'Merci', h1: 'Merci, votre message est bien parti', text: 'Nous vous répondons sous 24 h ouvrées. Pour une demande urgente, écrivez-nous sur WhatsApp.', back: "Retour à l'accueil" },
+  en: { title: 'Thank you', h1: 'Thank you, your message has been sent', text: 'We reply within one business day. For urgent requests, message us on WhatsApp.', back: 'Back to home' },
+}[lang];
+---
+<BaseLayout lang={lang} title={content.title} alternates={routes.thanks} noindex>
+  <section class="section">
+    <div class="container stack prose">
+      <h1>{content.h1}</h1>
+      <p>{content.text}</p>
+      <div class="btn-row">
+        <a class="btn btn--whatsapp" href={whatsappLink(lang)} target="_blank" rel="noopener"><Icon name="whatsapp" /> {t('cta.whatsapp')}</a>
+        <a class="link-arrow" href={routes.home[lang]}>{content.back} <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site, type Locale } from '../site.config';
+import { routes, useTranslations, whatsappLink } from '../i18n/ui';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const c = site.contact;
+
+const content = {
+  fr: {
+    title: 'Contact',
+    description: `Contactez ${site.name} à ${c.address.city} : WhatsApp, téléphone, e-mail ou formulaire. Réponse sous 24 h ouvrées.`,
+    h1: 'Contactez-nous',
+    lead: 'Entrepreneur, partenaire, investisseur ou journaliste : le plus rapide est WhatsApp. Vous pouvez aussi nous appeler, passer nous voir à Haie Vive ou remplir le formulaire.',
+    formTitle: 'Écrivez-nous',
+    infoTitle: 'Nos coordonnées',
+  },
+  en: {
+    title: 'Contact',
+    description: `Contact ${site.name} in ${c.address.city}: WhatsApp, phone, email or form. We reply within one business day.`,
+    h1: 'Contact us',
+    lead: 'Founder, partner, investor or journalist: the fastest way is WhatsApp. You can also call, visit us in Haie Vive or fill in the form.',
+    formTitle: 'Send us a message',
+    infoTitle: 'Our details',
+  },
+}[lang];
+---
+<BaseLayout lang={lang} title={content.title} description={content.description} alternates={routes.contact}>
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <p class="eyebrow">{site.name} · Cotonou</p>
+      <h1>{content.h1}</h1>
+      <p>{content.lead}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container contact-layout">
+      <div>
+        <h2 class="sr-only">{content.formTitle}</h2>
+        <div class="form-frame frame"><ContactForm lang={lang} /></div>
+      </div>
+      <aside class="contact-info">
+        <h2>{content.infoTitle}</h2>
+        <a class="contact-info__wa" href={whatsappLink(lang)} target="_blank" rel="noopener"><Icon name="whatsapp" /> {t('cta.whatsapp')}</a>
+        <ul class="contact-info__list">
+          <li><Icon name="phone" /><a href={`tel:${c.phone}`}>{c.phoneDisplay}</a></li>
+          <li><Icon name="mail" /><a href={`mailto:${c.email}`}>{c.email}</a></li>
+          <li><Icon name="map-pin" /><span>{[c.address.street, c.address.district, c.address.city].filter(Boolean).join(', ')}<br /><a href={c.mapsUrl} target="_blank" rel="noopener">{t('cta.directions')}</a></span></li>
+          <li><Icon name="clock" /><span>{site.openingHoursDisplay[lang].map((l) => <>{l}<br /></>)}</span></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-layout { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 56rem) { .contact-layout { grid-template-columns: 1.6fr 1fr; gap: 3rem; } }
+  .form-frame { margin: 7px; }
+  .contact-info { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.75rem; background: var(--color-primary); color: #fff; }
+  .contact-info :focus-visible { outline-color: var(--color-sun); }
+  .contact-info h2 { color: #fff; font-size: 2rem; }
+  .contact-info a { color: #fff; }
+  .contact-info__wa { display: flex; align-items: center; gap: 0.6rem; padding: 1rem 1.25rem; background: var(--color-whatsapp); color: #0b3d22 !important; text-decoration: none; font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; }
+  .contact-info__wa :global(svg) { width: 1.4rem; height: 1.4rem; }
+  .contact-info__list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .contact-info__list li { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .contact-info__list :global(svg) { flex-shrink: 0; margin-top: 0.3em; color: var(--color-sun); }
+</style>

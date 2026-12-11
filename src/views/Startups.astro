@@ -1,0 +1,126 @@
+---
+/**
+ * Portfolio des startups accompagnées, filtrable par secteur (FR + EN).
+ * Filtres en JS natif (~600 octets, pas de React) : sans JS, toutes les startups restent visibles.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import StartupCard from '../components/StartupCard.astro';
+import { type Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+import { startups, sectors, type Sector } from '../data/content';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+const counts = Object.fromEntries(Object.keys(sectors).map((k) => [k, startups.filter((s) => s.sector === k).length])) as Record<Sector, number>;
+
+const content = {
+  title: fr ? 'Startups accompagnées' : 'Our startups',
+  description: fr
+    ? 'Agritech, fintech, santé, éducation, énergie, commerce : découvrez les startups béninoises accompagnées par Lagune Ventures depuis 2019.'
+    : 'Agritech, fintech, health, education, energy, retail: meet the Beninese startups supported by Lagune Ventures since 2019.',
+  eyebrow: 'Portfolio',
+  h1: fr ? 'Les startups que nous accompagnons' : 'The startups we support',
+  lead: fr
+    ? 'Elles créent des emplois et répondent à des besoins concrets, de Cotonou à Natitingou. Voici une sélection de nos cohortes 2023 à 2025.'
+    : 'They create jobs and meet real needs, from Cotonou to Natitingou. Here is a selection from our 2023 to 2025 cohorts.',
+  filterLabel: fr ? 'Filtrer par secteur' : 'Filter by sector',
+  all: fr ? 'Tous' : 'All',
+  result: fr ? (n: number) => `${n} startup${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''}` : (n: number) => `${n} startup${n > 1 ? 's' : ''} shown`,
+  ctaTitle: fr ? 'La prochaine, c’est la vôtre ?' : 'Will yours be next?',
+  ctaText: fr ? 'Les candidatures pour la cohorte 2027 sont ouvertes.' : 'Applications for the 2027 cohort are open.',
+  investTitle: fr ? 'Investisseurs et acheteurs' : 'Investors and buyers',
+  investText: fr ? 'Vous souhaitez rencontrer une startup du portfolio ? Nous organisons la mise en relation.' : 'Want to meet a portfolio startup? We will arrange the introduction.',
+  investCta: fr ? 'Demander une mise en relation' : 'Request an introduction',
+};
+---
+<BaseLayout lang={lang} title={content.title} description={content.description} alternates={routes.startups}>
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h1>{content.h1}</h1>
+      <p>{content.lead}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <noscript><style>[data-filters] { display: none !important; }</style></noscript>
+      <div class="filters" data-filters>
+        <p class="filters__label" id="filters-label">{content.filterLabel}</p>
+        <div class="filters__list" role="group" aria-labelledby="filters-label">
+          <button type="button" class="chip" aria-pressed="true" data-sector="all">{content.all} <span>{startups.length}</span></button>
+          {(Object.keys(sectors) as Sector[]).map((k) => (
+            <button type="button" class="chip" aria-pressed="false" data-sector={k}>{sectors[k][lang]} <span>{counts[k]}</span></button>
+          ))}
+        </div>
+        <p class="filters__result" role="status" aria-live="polite" data-result data-one={content.result(1)} data-many={content.result(999)}>{content.result(startups.length)}</p>
+      </div>
+
+      <ul class="portfolio" data-portfolio>
+        {startups.map((s) => <li data-sector={s.sector}><StartupCard startup={s} lang={lang} headingLevel="h2" /></li>)}
+      </ul>
+      <p class="demo-note">{fr ? 'Startups et chiffres fictifs, présentés pour la démonstration.' : 'Fictional startups and figures, shown for demonstration purposes.'}</p>
+    </div>
+  </section>
+
+  <div class="duo">
+    <a class="block-link block-link--red" href={routes.apply[lang]}>
+      <span class="block-link__text"><strong>{content.ctaTitle}</strong> {content.ctaText}</span>
+      <span class="block-link__title">{t('cta.apply')} <Icon name="arrow-right" /></span>
+    </a>
+    <a class="block-link" href={routes.contact[lang]}>
+      <span class="block-link__text"><strong>{content.investTitle}</strong> {content.investText}</span>
+      <span class="block-link__title">{content.investCta} <Icon name="arrow-right" /></span>
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-filters]');
+  const list = document.querySelector<HTMLElement>('[data-portfolio]');
+  if (box && list) {
+    const chips = [...box.querySelectorAll<HTMLButtonElement>('.chip')];
+    const items = [...list.querySelectorAll<HTMLElement>('li[data-sector]')];
+    const result = box.querySelector<HTMLElement>('[data-result]')!;
+    const apply = (sector: string) => {
+      let n = 0;
+      items.forEach((li) => { const show = sector === 'all' || li.dataset.sector === sector; li.hidden = !show; if (show) n++; });
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.sector === sector)));
+      result.textContent = n === 1 ? result.dataset.one! : result.dataset.many!.replace('999', String(n));
+      const url = new URL(location.href);
+      if (sector === 'all') url.searchParams.delete('secteur'); else url.searchParams.set('secteur', sector);
+      history.replaceState(null, '', url);
+    };
+    chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.sector!)));
+    const initial = new URLSearchParams(location.search).get('secteur');
+    if (initial && chips.some((c) => c.dataset.sector === initial)) apply(initial);
+  }
+</script>
+
+<style>
+  .filters { margin-bottom: 2rem; }
+  .filters[hidden] { display: none; }
+  .filters__label { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .filters__list { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: thin; }
+  @media (min-width: 48rem) { .filters__list { flex-wrap: wrap; overflow: visible; } }
+  .chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0.5rem 1rem; border: var(--stroke) solid var(--color-primary); background: var(--color-bg); color: var(--color-primary); font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; cursor: pointer; }
+  .chip span { font-size: 0.9rem; padding: 0 0.4rem; background: var(--color-primary); color: #fff; }
+  .chip:hover { background: #fff; }
+  .chip[aria-pressed='true'] { background: var(--color-primary); color: #fff; }
+  .chip[aria-pressed='true'] span { background: var(--color-sun); color: var(--color-primary); }
+  .filters__result { margin-top: 0.5rem; font-weight: 600; color: var(--color-text-muted); }
+
+  .portfolio { list-style: none; padding: 0; display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+  .portfolio li[hidden] { display: none; }
+  @media (min-width: 40rem) { .portfolio { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .portfolio { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 90rem) { .portfolio { grid-template-columns: repeat(4, 1fr); } }
+
+  .duo { display: grid; }
+  .duo .block-link { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 16rem; }
+  .duo .block-link__title { font-size: clamp(2.25rem, 1.25rem + 3.5vw, 4.5rem); }
+  @media (min-width: 56rem) { .duo { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -1,0 +1,71 @@
+---
+/**
+ * Mise en page commune à toutes les pages.
+ * Usage :
+ *   <BaseLayout lang="fr" title="Contact" description="…" alternates={{ fr: '/contact/', en: '/en/contact/' }}>
+ *     …contenu…
+ *   </BaseLayout>
+ */
+// Polices auto-hébergées, sous-ensemble latin, 2 graisses chacune (identité Lagune Ventures).
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-600.css';
+import '../styles/theme.css';
+import '../styles/global.css';
+
+import { site, type Locale } from '../site.config';
+import { htmlLang, useTranslations } from '../i18n/ui';
+import SEO from '../components/SEO.astro';
+import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description?: string;
+  alternates?: Partial<Record<Locale, string>>;
+  image?: string;
+  noindex?: boolean;
+  /** Message WhatsApp prérempli propre à cette page. */
+  whatsappMessage?: string;
+}
+
+const { lang, title, description = site.description[lang], alternates, image, noindex, whatsappMessage } = Astro.props;
+const t = useTranslations(lang);
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c8321a" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <SEO title={title} description={description} lang={lang} alternates={alternates} image={image} noindex={noindex} />
+    <LocalBusinessSchema lang={lang} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">{t('skip')}</a>
+    {site.concept.enabled && (
+      <div class="concept-banner" role="note">
+        {t('concept.banner')} <strong>{site.concept.realName || site.name}</strong>.
+      </div>
+    )}
+    <Header lang={lang} alternates={alternates} whatsappMessage={whatsappMessage} />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>
+
+<style>
+  .concept-banner {
+    padding: 0.5rem 1rem; text-align: center; font-size: 0.85rem; line-height: 1.4;
+    background: #fff4d6; color: #5a3d00; border-bottom: 1px solid #e8c873;
+  }
+</style>

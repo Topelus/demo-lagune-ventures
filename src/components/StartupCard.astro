@@ -1,0 +1,46 @@
+---
+/** Carte d'une startup du portfolio (logo = monogramme coloré, aucune image). */
+import Icon from './Icon.astro';
+import { sectors, type Startup } from '../data/content';
+import type { Locale } from '../site.config';
+
+interface Props { startup: Startup; lang: Locale; headingLevel?: 'h2' | 'h3' }
+const { startup: s, lang, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+// Texte clair ou foncé selon la luminance de la couleur de la startup.
+const hex = s.color.replace('#', '');
+const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+// Blanc si le contraste atteint 4,5:1, sinon encre (#17140f, luminance ≈ 0,007).
+const ink = 1.05 / (lum + 0.05) >= 4.5 ? '#ffffff' : '#17140f';
+const initials = s.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const programLabel = s.program === 'incubation' ? (lang === 'fr' ? 'Incubation' : 'Incubation') : (lang === 'fr' ? 'Accélération' : 'Acceleration');
+---
+<article class="startup card" data-sector={s.sector}>
+  <div class="startup__head">
+    <span class="startup__logo" style={`background:${s.color};color:${ink}`} aria-hidden="true">{initials}</span>
+    <div>
+      <Heading class="startup__name">{s.name}</Heading>
+      <p class="startup__city"><Icon name="map-pin" /> {s.city}</p>
+    </div>
+  </div>
+  <p class="startup__pitch">{s.pitch[lang]}</p>
+  <p class="startup__metric"><Icon name="trending-up" /> {s.metric[lang]}</p>
+  <div class="startup__tags">
+    <span class="badge">{sectors[s.sector][lang]}</span>
+    <span class="badge badge--sun">{programLabel} {s.cohort}</span>
+  </div>
+</article>
+
+<style>
+  /* Vignette d'affiche : monogramme en grand aplat, nom condensé, chiffre en bleu. */
+  .startup { display: flex; flex-direction: column; gap: 0.85rem; height: 100%; }
+  .startup__head { display: flex; gap: 1rem; align-items: center; }
+  .startup__logo { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; flex-shrink: 0; font-family: var(--font-heading); font-weight: 700; font-size: 2rem; }
+  .startup__name { font-size: clamp(1.9rem, 1.6rem + 1vw, 2.5rem); font-weight: 700; line-height: 0.95; margin: 0 !important; }
+  .startup__city { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.25rem; font-weight: 600; color: var(--color-text-muted); }
+  .startup__pitch { color: var(--color-text) !important; }
+  .startup__metric { display: flex; align-items: center; gap: 0.4rem; padding-top: 0.75rem; border-top: 2px solid var(--color-primary); font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; color: var(--color-blue) !important; }
+  .startup__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; }
+  .startup[hidden] { display: none; }
+</style>

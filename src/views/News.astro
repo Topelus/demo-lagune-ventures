@@ -1,0 +1,118 @@
+---
+/** Actualités et événements (FR + EN). Contenu fictif, géré ici en attendant un back-office. */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import demoDayPhoto from '../assets/duo-demo-day.jpg';
+import Icon from '../components/Icon.astro';
+import { type Locale } from '../site.config';
+import { routes, whatsappLink } from '../i18n/ui';
+import { events, news, formatDate } from '../data/content';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+const content = {
+  title: fr ? 'Actualités et événements' : 'News and events',
+  description: fr
+    ? 'Ateliers, sessions d’information, Demo Day et actualités des startups accompagnées par Lagune Ventures à Cotonou et dans tout le Bénin.'
+    : 'Workshops, info sessions, Demo Day and news from the startups supported by Lagune Ventures in Cotonou and across Benin.',
+  eyebrow: fr ? 'Agenda' : 'Calendar',
+  h1: fr ? 'Actualités et événements' : 'News and events',
+  lead: fr ? 'Inscrivez-vous à nos prochains rendez-vous et suivez la vie des startups de Lagune Ventures.' : 'Sign up for our next events and follow the Lagune Ventures startups.',
+  photoAlt: fr ? 'Un visiteur échange avec une entrepreneuse devant son stand lors d’un salon.' : 'A visitor talks with an entrepreneur at her stand during a trade fair.',
+  eventsTitle: fr ? 'Événements à venir' : 'Upcoming events',
+  register: fr ? 'S’inscrire sur WhatsApp' : 'Register on WhatsApp',
+  registerMsg: (title: string) => (fr ? `Bonjour, je souhaite m'inscrire à l'événement « ${title} ».` : `Hello, I'd like to register for "${title}".`),
+  newsTitle: fr ? 'Dernières actualités' : 'Latest news',
+  alertsTitle: fr ? 'Ne manquez aucun appel à candidatures' : 'Never miss a call for applications',
+  alertsText: fr ? 'Recevez nos annonces sur WhatsApp : un message par mois au maximum.' : 'Get our announcements on WhatsApp: one message a month at most.',
+  alertsMsg: fr ? 'Bonjour, je souhaite recevoir les annonces de Lagune Ventures sur WhatsApp.' : "Hello, I'd like to receive Lagune Ventures announcements on WhatsApp.",
+  alertsCta: fr ? 'M’abonner sur WhatsApp' : 'Subscribe on WhatsApp',
+};
+---
+<BaseLayout lang={lang} title={content.title} description={content.description} alternates={routes.news}>
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h1>{content.h1}</h1>
+      <p>{content.lead}</p>
+    </div>
+  </section>
+  <div class="strip">
+    <Image src={demoDayPhoto} alt={content.photoAlt} widths={[600, 1000, 1480]} sizes="100vw" loading="eager" />
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="head-row"><h2>{content.eventsTitle}</h2></div>
+      <ul class="events">
+        {events.map((e) => (
+          <li class="event">
+            <time class="event__date" datetime={e.date}>
+              <span class="event__day">{formatDate(e.date, lang, { day: '2-digit' })}</span>
+              <span class="event__month">{formatDate(e.date, lang, { month: 'long', year: 'numeric' })}</span>
+            </time>
+            <div class="event__body">
+              <p class="event__type">{e.type[lang]}{e.price && <> · {e.price[lang]}</>}</p>
+              <h3>{e.title[lang]}</h3>
+              <p>{e.text[lang]}</p>
+              <p class="event__meta">{e.time[lang]} · {e.place[lang]}</p>
+            </div>
+            <a class="link-arrow event__cta" href={whatsappLink(lang, content.registerMsg(e.title[lang]))} target="_blank" rel="noopener">{content.register}<span class="sr-only"> : {e.title[lang]}</span> <Icon name="arrow-right" /></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="head-row"><h2>{content.newsTitle}</h2></div>
+      <div class="news">
+        {news.map((n, i) => (
+          <article class:list={['news__item', i === 0 && 'news__item--lead']}>
+            <p class="news__meta">{n.tag[lang]} · <time datetime={n.date}>{formatDate(n.date, lang)}</time></p>
+            <h3>{n.title[lang]}</h3>
+            <p>{n.text[lang]}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <a class="block-link block-link--wa" href={whatsappLink(lang, content.alertsMsg)} target="_blank" rel="noopener">
+    <span class="block-link__text"><strong>{content.alertsTitle}.</strong> {content.alertsText}</span>
+    <span class="block-link__title"><Icon name="whatsapp" /> {content.alertsCta}</span>
+  </a>
+</BaseLayout>
+
+<style>
+  /* Photo duotone bord à bord, recadrée en bandeau */
+  .strip { height: clamp(14rem, 35vw, 30rem); overflow: hidden; border-bottom: var(--stroke-bold) solid var(--color-primary); }
+  .strip :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 30% 35%; }
+
+  .events { list-style: none; padding: 0; display: grid; }
+  .event { display: grid; gap: 0.75rem 2rem; padding-block: 1.5rem; border-bottom: var(--stroke) solid var(--color-primary); }
+  .event__date { display: flex; align-items: baseline; gap: 0.5rem; line-height: 0.85; }
+  .event__day { font-family: var(--font-heading); font-weight: 700; font-size: clamp(4.5rem, 3rem + 4vw, 7rem); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+  .event__month { font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; }
+  .event__type { font-weight: 600; color: var(--color-blue); }
+  .event__body h3 { margin-block: 0.35rem; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.25rem); font-weight: 700; line-height: 1; }
+  .event__body p { max-width: 60ch; }
+  .event__meta { margin-top: 0.5rem; color: var(--color-text-muted); }
+  .event__cta { justify-self: start; font-size: 1.1rem; }
+  @media (min-width: 64rem) { .event { grid-template-columns: 16rem 1fr auto; align-items: start; } .event__date { flex-direction: column; gap: 0.25rem; } .event__cta { align-self: end; } }
+
+  .news { display: grid; gap: 0.75rem; }
+  .news__item { padding: 1.5rem; background: var(--color-surface); border: var(--stroke) solid var(--color-primary); }
+  .news__item--lead { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  .news__item--lead h3 { color: #fff; font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); }
+  .news__meta { font-weight: 600; color: var(--color-accent-dark); }
+  .news__item--lead .news__meta { color: var(--color-sun); }
+  .news__item h3 { margin-block: 0.5rem; font-size: 1.75rem; font-weight: 700; line-height: 1; }
+  @media (min-width: 64rem) { .news { grid-template-columns: repeat(3, 1fr); } .news__item--lead { grid-column: 1 / -1; } }
+
+  .block-link--wa { background: var(--color-whatsapp); color: #0b3d22; }
+  .block-link--wa:hover { background: var(--color-primary); color: #fff; }
+</style>

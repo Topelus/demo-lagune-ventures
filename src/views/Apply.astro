@@ -1,0 +1,203 @@
+---
+/** Page Appel à candidatures : compte à rebours, critères, calendrier, formulaire, FAQ (FR + EN). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Countdown from '../components/Countdown.astro';
+import ApplicationForm from '../components/ApplicationForm.astro';
+import { site, type Locale } from '../site.config';
+import { routes, useTranslations, whatsappLink } from '../i18n/ui';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const cohort = site.call.cohort;
+
+const content = {
+  fr: {
+    title: `Appel à candidatures, cohorte ${cohort}`,
+    description: `Candidatez à l'incubation ou à l'accélération Lagune Ventures, cohorte ${cohort}. Programmes gratuits à Cotonou, ouverts à tout le Bénin. Date limite : 15 mars 2027.`,
+    eyebrow: `Cohorte ${cohort}`,
+    h1: 'Appel à candidatures',
+    lead: '20 places en incubation et en accélération, dont la moitié réservée aux projets basés hors de Cotonou. Candidature gratuite, en 15 minutes, depuis votre téléphone.',
+    jump: 'Remplir le formulaire',
+    criteriaTitle: 'Critères d’éligibilité',
+    criteria: [
+      'Une entreprise ou un projet basé au Bénin, dans n’importe quelle commune',
+      'Une équipe d’au moins deux personnes, dont une à temps plein sur le projet',
+      'Un problème local réel et une solution qui peut générer des revenus',
+      'Incubation : un prototype ou de premiers clients. Accélération : au moins 6 mois de revenus réguliers',
+      'Une demi-journée par semaine disponible pour le programme (en ligne possible hors de Cotonou)',
+    ],
+    criteriaNote: 'Pas de frais de candidature et aucune prise de participation au capital.',
+    calendarTitle: 'Calendrier',
+    calendar: [
+      { date: '1er décembre 2026', title: 'Ouverture des candidatures', done: true },
+      { date: '15 mars 2027', title: 'Clôture des candidatures, à 23 h 59' },
+      { date: '22 mars – 2 avril', title: 'Présélection sur dossier, puis entretiens en visio' },
+      { date: '19 – 23 avril', title: 'Bootcamp de sélection (5 jours, à Cotonou, frais de transport pris en charge)' },
+      { date: '5 mai 2027', title: 'Démarrage de la cohorte' },
+      { date: 'Octobre 2027', title: 'Demo Day devant les investisseurs et les bailleurs' },
+    ],
+    formTitle: 'Votre candidature',
+    formLead: 'Les champs marqués * sont obligatoires. Vous pouvez écrire en français ou en anglais.',
+    helpTitle: 'Besoin d’aide pour candidater ?',
+    helpText: 'Une question sur les critères ou le formulaire ? Écrivez à l’équipe de sélection sur WhatsApp.',
+    helpMsg: `Bonjour, j'ai une question sur l'appel à candidatures de la cohorte ${cohort}.`,
+    faqTitle: 'Questions fréquentes',
+    faq: [
+      { q: 'Mon entreprise doit-elle être déjà immatriculée ?', a: 'Pas pour l’incubation : nous vous accompagnons dans les démarches au guichet de l’APIEX. Pour l’accélération, l’entreprise doit être immatriculée.' },
+      { q: 'Combien coûte le programme ?', a: 'Rien. L’incubation et l’accélération sont financées par nos partenaires. Seuls les ateliers du samedi, ouverts à tous, sont payants.' },
+      { q: 'Prenez-vous des parts dans les startups ?', a: 'Non. Lagune Ventures ne prend aucune participation au capital des entreprises accompagnées.' },
+      { q: 'Je n’habite pas à Cotonou. Puis-je candidater ?', a: 'Oui, et nous y tenons : la moitié des places est réservée aux projets hors de Cotonou. Le suivi se fait en ligne, avec une semaine par mois à Cotonou, transport pris en charge.' },
+      { q: 'Quand aurai-je une réponse ?', a: 'Un accusé de réception sous 48 h sur WhatsApp, puis une réponse de présélection au plus tard le 2 avril 2027.' },
+    ],
+  },
+  en: {
+    title: `Call for applications, ${cohort} cohort`,
+    description: `Apply to the Lagune Ventures incubation or acceleration program, ${cohort} cohort. Free programs in Cotonou, open to all of Benin. Deadline: 15 March 2027.`,
+    eyebrow: `${cohort} cohort`,
+    h1: 'Call for applications',
+    lead: '20 seats across incubation and acceleration, half of them reserved for projects based outside Cotonou. Free to apply, in 15 minutes, from your phone.',
+    jump: 'Fill in the form',
+    criteriaTitle: 'Eligibility criteria',
+    criteria: [
+      'A company or project based in Benin, in any municipality',
+      'A team of at least two people, one of them full-time on the project',
+      'A real local problem and a solution that can generate revenue',
+      'Incubation: a prototype or first customers. Acceleration: at least 6 months of steady revenue',
+      'Half a day per week available for the program (online possible outside Cotonou)',
+    ],
+    criteriaNote: 'No application fee and no equity taken.',
+    calendarTitle: 'Timeline',
+    calendar: [
+      { date: '1 December 2026', title: 'Applications open', done: true },
+      { date: '15 March 2027', title: 'Applications close at 11:59pm' },
+      { date: '22 March – 2 April', title: 'Shortlisting, then video interviews' },
+      { date: '19 – 23 April', title: 'Selection bootcamp (5 days in Cotonou, travel costs covered)' },
+      { date: '5 May 2027', title: 'Cohort kick-off' },
+      { date: 'October 2027', title: 'Demo Day with investors and funders' },
+    ],
+    formTitle: 'Your application',
+    formLead: 'Fields marked * are required. You may write in French or English.',
+    helpTitle: 'Need help applying?',
+    helpText: 'A question about the criteria or the form? Message the selection team on WhatsApp.',
+    helpMsg: `Hello, I have a question about the ${cohort} call for applications.`,
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      { q: 'Does my company need to be registered already?', a: 'Not for incubation: we help you register. For acceleration, the company must be registered.' },
+      { q: 'How much does the program cost?', a: 'Nothing. Incubation and acceleration are funded by our partners. Only the Saturday workshops, open to all, are paid.' },
+      { q: 'Do you take equity?', a: 'No. Lagune Ventures takes no equity in the companies it supports.' },
+      { q: "I don't live in Cotonou. Can I apply?", a: 'Yes, and we encourage it: half of the seats are reserved for projects outside Cotonou. Follow-up is online, with one week a month in Cotonou, travel covered.' },
+      { q: 'When will I hear back?', a: 'An acknowledgement within 48 hours on WhatsApp, then a shortlisting answer by 2 April 2027 at the latest.' },
+    ],
+  },
+}[lang];
+---
+<BaseLayout lang={lang} title={content.title} description={content.description} alternates={routes.apply} whatsappMessage={content.helpMsg}>
+  <section class="page-hero apply-hero">
+    <div class="container page-hero__inner">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h1>{content.h1}</h1>
+      <div class="apply-hero__row">
+        <p>{content.lead}</p>
+        <a class="apply-hero__cta" href="#formulaire">{content.jump} <Icon name="arrow-right" /></a>
+      </div>
+      <div class="apply-hero__count"><Countdown lang={lang} variant="poster" /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col">
+      <div>
+        <div class="head-row"><h2>{content.criteriaTitle}</h2></div>
+        <ol class="checklist">
+          {content.criteria.map((c) => <li>{c}</li>)}
+        </ol>
+        <p class="note">{content.criteriaNote}</p>
+      </div>
+      <div>
+        <div class="head-row"><h2>{content.calendarTitle}</h2></div>
+        <ol class="timeline">
+          {content.calendar.map((c) => (
+            <li class:list={['timeline__item', { 'is-done': c.done }]}>
+              <span class="timeline__date">{c.date}</span>
+              <span class="timeline__title">{c.title}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="formulaire" class="section section--alt">
+    <div class="container">
+      <div class="head-row"><h2>{content.formTitle}</h2></div>
+      <div class="apply-layout">
+        <div>
+          <p class="form-lead">{content.formLead}</p>
+          <div class="form-frame frame"><ApplicationForm lang={lang} /></div>
+        </div>
+        <aside class="help">
+          <h2>{content.helpTitle}</h2>
+          <p>{content.helpText}</p>
+          <a class="help__wa" href={whatsappLink(lang, content.helpMsg)} target="_blank" rel="noopener"><Icon name="whatsapp" /> {t('cta.whatsapp')}</a>
+          <a class="link-arrow" href={routes.programs[lang]}>{t('cta.programs')} <Icon name="arrow-right" /></a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container faq">
+      <div class="head-row"><h2>{content.faqTitle}</h2></div>
+      {content.faq.map((f) => (
+        <details>
+          <summary>{f.q}<Icon name="plus" /></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .apply-hero .page-hero__inner { container-type: inline-size; }
+  .apply-hero__row { display: grid; gap: 1.25rem; margin-block: 0.5rem 2rem; }
+  .apply-hero__row p { margin: 0; }
+  .apply-hero__cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; background: #fff; color: var(--color-accent-dark); text-decoration: none; font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.25rem); line-height: 1.05; }
+  .apply-hero__cta :global(svg) { width: 1.2em; height: 1.2em; flex-shrink: 0; }
+  .apply-hero__cta:hover { background: var(--color-primary); color: #fff; }
+  @media (min-width: 64rem) { .apply-hero__row { grid-template-columns: 1fr 1fr; align-items: end; gap: 3rem; } }
+
+  .two-col { display: grid; gap: 3rem; }
+  @media (min-width: 60rem) { .two-col { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  .checklist { list-style: none; padding: 0; counter-reset: c; display: grid; }
+  .checklist li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.5rem; padding-block: 0.85rem; border-bottom: 1px solid var(--color-primary); counter-increment: c; font-size: 1.1rem; }
+  .checklist li::before { content: counter(c, decimal-leading-zero); font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; line-height: 1.1; color: var(--color-accent-dark); }
+  .note { margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--color-sun); color: var(--color-primary); font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
+
+  .timeline { list-style: none; padding: 0; display: grid; }
+  .timeline__item { display: grid; gap: 0.15rem; padding-block: 0.85rem; border-bottom: 1px solid var(--color-primary); }
+  .timeline__date { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.25rem); line-height: 1; color: var(--color-primary); }
+  .timeline__item.is-done .timeline__date { color: var(--color-accent-dark); }
+  .timeline__title { color: var(--color-text-muted); }
+  @media (min-width: 40rem) { .timeline__item { grid-template-columns: 13rem 1fr; align-items: baseline; gap: 1rem; } }
+
+  .apply-layout { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 60rem) { .apply-layout { grid-template-columns: 1.8fr 1fr; gap: 3rem; } .help { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
+  .form-lead { max-width: 56ch; margin-bottom: 1.5rem; color: var(--color-text-muted); }
+  .form-frame { --frame-gap: var(--color-surface-alt); margin: 7px; }
+  .help { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; padding: 1.75rem; background: var(--color-primary); color: #fff; }
+  .help :focus-visible { outline-color: var(--color-sun); }
+  .help h2 { color: #fff; font-size: 2rem; }
+  .help p { color: rgb(255 255 255 / 0.88); }
+  .help__wa { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 1rem 1.25rem; background: var(--color-whatsapp); color: #0b3d22; text-decoration: none; font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; }
+  .help__wa :global(svg) { width: 1.4rem; height: 1.4rem; }
+
+  .faq details { border-bottom: 1px solid var(--color-primary); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 48px; padding-block: 1.1rem; cursor: pointer; font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.35rem, 1.15rem + 0.8vw, 2rem); line-height: 1.1; color: var(--color-primary); list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(svg) { flex-shrink: 0; width: 1.5rem; height: 1.5rem; transition: transform 0.2s ease; color: var(--color-accent); }
+  .faq details[open] summary :global(svg) { transform: rotate(45deg); }
+  .faq details p { padding-bottom: 1.25rem; color: var(--color-text-muted); max-width: 65ch; font-size: 1.1rem; }
+</style>

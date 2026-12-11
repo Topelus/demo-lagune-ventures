@@ -1,0 +1,158 @@
+---
+/** Page Programmes : incubation, accélération, ateliers du samedi (FR + EN). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { type Locale } from '../site.config';
+import { routes, useTranslations, whatsappLink } from '../i18n/ui';
+import { programs } from '../data/content';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const content = {
+  fr: {
+    title: 'Programmes',
+    description: "Incubation de 6 mois, accélération de 4 mois et ateliers du samedi à Cotonou : les programmes de Lagune Ventures pour les startups et PME du Bénin.",
+    eyebrow: 'Programmes',
+    h1: 'Un accompagnement adapté à chaque étape',
+    lead: 'Nos deux programmes phares sont gratuits pour les entreprises sélectionnées. Nos ateliers sont ouverts à tous, sur réservation.',
+    forWho: 'Pour qui ?',
+    included: 'Ce qui est inclus',
+    topics: 'Thèmes des ateliers',
+    price: 'Coût',
+    applyCta: 'Candidater à ce programme',
+    book: 'Réserver ma place',
+    bookMsg: (name: string) => `Bonjour Lagune Ventures, je souhaite réserver une place à l'atelier « ${name} ».`,
+    payTitle: 'Payer par Mobile Money',
+    payText: 'Après réservation, vous recevez un lien de paiement sécurisé : MTN MoMo, Moov Money ou carte bancaire. Votre reçu arrive par SMS et par e-mail.',
+    payNote: 'Démo : le lien de paiement (FedaPay ou Kkiapay) serait créé dans le compte marchand de la structure.',
+    orgTitle: 'Entreprises et institutions',
+    orgText: 'Programme d’intrapreneuriat, développement de vos fournisseurs PME, concours d’innovation : nous concevons des programmes sur mesure pour les grandes entreprises, les banques et les projets de coopération.',
+    orgCta: 'Parlons de votre programme',
+  },
+  en: {
+    title: 'Programs',
+    description: 'A 6-month incubation, a 4-month acceleration and Saturday workshops in Cotonou: Lagune Ventures programs for startups and SMEs in Benin.',
+    eyebrow: 'Programs',
+    h1: 'Support tailored to every stage',
+    lead: 'Our two flagship programs are free for selected companies. Our workshops are open to everyone, on booking.',
+    forWho: 'Who is it for?',
+    included: "What's included",
+    topics: 'Workshop topics',
+    price: 'Cost',
+    applyCta: 'Apply to this program',
+    book: 'Book my seat',
+    bookMsg: (name: string) => `Hello Lagune Ventures, I'd like to book a seat at the "${name}" workshop.`,
+    payTitle: 'Pay with Mobile Money',
+    payText: 'Once booked, you receive a secure payment link: MTN MoMo, Moov Money or bank card. Your receipt arrives by SMS and email.',
+    payNote: 'Demo: the payment link (FedaPay or Kkiapay) would be created in the organisation’s own merchant account.',
+    orgTitle: 'Companies and institutions',
+    orgText: 'Intrapreneurship programs, SME supplier development, innovation challenges: we design tailored programs for large companies, banks and cooperation projects.',
+    orgCta: "Let's discuss your program",
+  },
+}[lang];
+---
+<BaseLayout lang={lang} title={content.title} description={content.description} alternates={routes.programs}>
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h1>{content.h1}</h1>
+      <p>{content.lead}</p>
+      <ol class="jump" aria-label={content.eyebrow}>
+        {programs.map((p, i) => <li><a href={`#${p.id}`}><span>{String(i + 1).padStart(2, '0')}</span>{p.name[lang]}</a></li>)}
+      </ol>
+    </div>
+  </section>
+
+  {programs.map((p, i) => (
+    <section id={p.id} class:list={['section', { 'section--alt': i % 2 === 1 }]}>
+      <div class="container">
+        <div class="program__head">
+          <span class="program__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <p class="program__kicker">{p.kicker[lang]}</p>
+            <h2>{p.name[lang]}</h2>
+          </div>
+        </div>
+        <div class="program">
+          <div class="program__intro">
+            <p class="program__summary">{p.summary[lang]}</p>
+            <dl class="facts">
+              <div><dt>Format</dt><dd>{p.duration[lang]}</dd></div>
+              <div><dt>{content.forWho}</dt><dd>{p.forWho[lang]}</dd></div>
+              <div><dt>{content.price}</dt><dd><strong>{p.price[lang]}</strong></dd></div>
+            </dl>
+            {p.id !== 'formations' && (
+              <a class="btn btn--primary" href={routes.apply[lang]}>{content.applyCta} <Icon name="arrow-right" /></a>
+            )}
+          </div>
+
+          {p.id !== 'formations' ? (
+            <div class="included">
+              <h3>{content.included}</h3>
+              <ul class="checklist">
+                {p.benefits[lang].map((b) => <li>{b}</li>)}
+              </ul>
+            </div>
+          ) : (
+            <div>
+              <h3 class="sr-only">{content.topics}</h3>
+              <ul class="workshops">
+                {p.benefits[lang].map((w) => (
+                  <li class="workshop">
+                    <span class="workshop__name">{w}</span>
+                    <a class="link-arrow" href={whatsappLink(lang, content.bookMsg(w))} target="_blank" rel="noopener">{content.book}<span class="sr-only"> : {w}</span> <Icon name="arrow-right" /></a>
+                  </li>
+                ))}
+              </ul>
+              <div class="pay">
+                <h3>{content.payTitle}</h3>
+                <p>{content.payText}</p>
+                <ul class="pay__methods" aria-label={lang === 'fr' ? 'Moyens de paiement acceptés' : 'Accepted payment methods'}>
+                  <li>MTN MoMo</li><li>Moov Money</li><li>{lang === 'fr' ? 'Carte bancaire' : 'Bank card'}</li>
+                </ul>
+                <p class="demo-note">{content.payNote}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <a class="block-link" href={routes.contact[lang]}>
+    <span class="block-link__text"><strong>{content.orgTitle}.</strong> {content.orgText}</span>
+    <span class="block-link__title">{content.orgCta} <Icon name="arrow-right" /></span>
+  </a>
+</BaseLayout>
+
+<style>
+  .program__head { display: flex; align-items: flex-end; gap: 1rem 1.5rem; padding-bottom: 1rem; margin-bottom: 2rem; border-bottom: var(--stroke-bold) solid var(--color-primary); }
+  .program__num { font-family: var(--font-heading); font-weight: 700; font-size: clamp(5rem, 3rem + 7vw, 11rem); line-height: 0.8; color: var(--color-accent); }
+  .program__kicker { font-weight: 600; color: var(--color-accent-dark); }
+  .program__head h2 { font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem); font-weight: 700; line-height: 0.9; }
+  .program { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 60rem) { .program { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  .program__intro { display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+  .program__summary { font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.6rem); line-height: 1.4; }
+  .facts { width: 100%; display: grid; border-top: var(--stroke) solid var(--color-primary); }
+  .facts div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--color-primary); }
+  .facts dt { font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; }
+  .facts dd { margin: 0; }
+
+  .included { background: var(--color-primary); color: #fff; padding: 1.75rem; }
+  .included h3 { color: #fff; font-size: 2rem; margin-bottom: 1rem; }
+  .checklist { list-style: none; padding: 0; counter-reset: item; display: grid; }
+  .checklist li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.5rem; padding-block: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.3); counter-increment: item; }
+  .checklist li::before { content: counter(item, decimal-leading-zero); font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem; line-height: 1.2; color: var(--color-sun); }
+
+  .workshops { list-style: none; padding: 0; display: grid; border-top: var(--stroke) solid var(--color-primary); }
+  .workshop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--color-primary); }
+  .workshop__name { font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; line-height: 1.05; }
+  .pay { margin-top: 2rem; padding: 1.5rem; background: var(--color-blue); color: #fff; }
+  .pay h3 { color: #fff; font-size: 1.75rem; margin-bottom: 0.5rem; }
+  .pay__methods { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; }
+  .pay__methods li { padding: 0.3rem 0.75rem; background: var(--color-sun); color: var(--color-primary); font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; }
+  .pay .demo-note { color: #fff; }
+</style>

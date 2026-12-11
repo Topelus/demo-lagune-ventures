@@ -1,0 +1,410 @@
+---
+/**
+ * Accueil Lagune Ventures, archétype « L'affiche » (design/DESIGN.md, section Structure).
+ * Héros typographique bord à bord + compte à rebours · bandeau défilant des startups
+ * · bento impact + programmes · méthode · startups · citation · partenaires · agenda · grand bloc Candidater.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Countdown from '../components/Countdown.astro';
+import PartnerLogo from '../components/PartnerLogo.astro';
+import duoAtelier from '../assets/duo-atelier.jpg';
+import duoFondatrices from '../assets/duo-fondatrices.jpg';
+import { site, type Locale } from '../site.config';
+import { routes, whatsappLink } from '../i18n/ui';
+import { stats, programs, startups, partners, events, testimonials, sectors, formatDate } from '../data/content';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const deadlineShort = formatDate(site.call.deadline, lang, { day: 'numeric', month: 'long' });
+
+// Tailles des deux lignes du titre (en % de la largeur de l'affiche), mesurées pour que chaque
+// ligne remplisse la largeur sans déborder. À re-mesurer si le texte du titre change.
+const titleFit = { fr: { l1: 29.8, l2: 13 }, en: { l1: 26.3, l2: 16.9 } }[lang];
+
+const content = {
+  fr: {
+    eyebrow: `Cohorte ${site.call.cohort} · candidatures ouvertes`,
+    line1: 'De l’idée',
+    line2: 'à l’investissement.',
+    lead: 'Lagune Ventures incube et accélère les startups de tout le Bénin, depuis Cotonou. Gratuit pour les équipes sélectionnées, sans prise de participation.',
+    applyCta: `Candidater avant le ${deadlineShort}`,
+    tickerLabel: 'Startups accompagnées',
+    bentoTitle: 'En un coup d’œil',
+    bentoLink: 'Le détail pour les bailleurs',
+    atelierAlt: 'Deux membres d’une équipe analysent des graphiques sur un tableau pendant un atelier.',
+    more: 'Le programme',
+    methodTitle: 'Comment nous travaillons',
+    method: [
+      { title: 'Diagnostic', text: 'On part de vos chiffres et de vos clients, pas d’un modèle importé.' },
+      { title: 'Mentorat', text: '60 mentors du Bénin et de la diaspora, chefs d’entreprise et experts.' },
+      { title: 'Accès au marché', text: 'Rencontres avec des acheteurs, des distributeurs et l’administration.' },
+      { title: 'Financement', text: 'Bourses, prêts d’honneur, puis le Demo Day devant les investisseurs.' },
+    ],
+    startupsTitle: 'Elles ont grandi ici',
+    startupsCta: 'Les 12 startups',
+    partnersTitle: 'Ils financent nos programmes',
+    partnersCta: 'Devenir partenaire',
+    partnersNote: 'Partenaires fictifs, présentés pour la démonstration.',
+    agendaTitle: 'Prochains rendez-vous',
+    agendaCta: 'Tout l’agenda',
+    finalKicker: `Cohorte ${site.call.cohort} · 20 places`,
+    finalTitle: 'Candidater',
+    finalText: `15 minutes sur téléphone. Clôture le ${deadlineShort}.`,
+    finalHelp: 'Une question avant de candidater ? L’équipe répond sur WhatsApp',
+  },
+  en: {
+    eyebrow: `${site.call.cohort} cohort · applications open`,
+    line1: 'From idea',
+    line2: 'to investment.',
+    lead: 'Lagune Ventures incubates and accelerates startups from across Benin, from our base in Cotonou. Free for selected teams, and we take no equity.',
+    applyCta: `Apply before ${deadlineShort}`,
+    tickerLabel: 'Startups we support',
+    bentoTitle: 'At a glance',
+    bentoLink: 'Details for funders',
+    atelierAlt: 'Two team members review charts on a flip board during a workshop.',
+    more: 'The program',
+    methodTitle: 'How we work',
+    method: [
+      { title: 'Diagnosis', text: 'We start from your numbers and customers, not an imported template.' },
+      { title: 'Mentoring', text: '60 mentors from Benin and the diaspora: business owners and experts.' },
+      { title: 'Market access', text: 'Meetings with buyers, distributors and public bodies.' },
+      { title: 'Funding', text: 'Grants, zero-interest loans, then Demo Day in front of investors.' },
+    ],
+    startupsTitle: 'They grew here',
+    startupsCta: 'All 12 startups',
+    partnersTitle: 'They fund our programs',
+    partnersCta: 'Become a partner',
+    partnersNote: 'Fictional partners, shown for demonstration purposes.',
+    agendaTitle: 'Upcoming events',
+    agendaCta: 'Full calendar',
+    finalKicker: `${site.call.cohort} cohort · 20 places`,
+    finalTitle: 'Apply now',
+    finalText: `15 minutes on a phone. Closes ${deadlineShort}.`,
+    finalHelp: 'A question before applying? The team answers on WhatsApp',
+  },
+}[lang];
+
+const featured = startups.filter((s) => s.featured);
+const upcoming = events.slice(0, 3);
+const quote = testimonials[0];
+// Cases du bento : les 4 chiffres, dans l'ordre des données, puis les 3 programmes.
+const statTone = ['blue', 'sun', 'ink', 'red'];
+const statArea = ['a', 'b', 'c', 'd'];
+const programArea = ['e', 'f', 'g'];
+---
+<BaseLayout lang={lang} title={site.name} alternates={routes.home}>
+  <!-- 1. Héros-affiche : typographie seule, bord à bord -->
+  <section class="poster">
+    <div class="poster__inner" style={`--l1: ${titleFit.l1}cqi; --l2: ${titleFit.l2}cqi;`}>
+      <p class="poster__eyebrow">{content.eyebrow}</p>
+      <div class="poster__head">
+        <h1 class="poster__title">
+          <span class="poster__l1">{content.line1}</span>
+          <span class="poster__l2">{content.line2}</span>
+        </h1>
+        <div class="poster__count"><Countdown lang={lang} variant="poster" /></div>
+      </div>
+      <div class="poster__row">
+        <p class="poster__lead">{content.lead}</p>
+        <a class="poster__cta" href={routes.apply[lang]}><span>{content.applyCta}</span><Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Bandeau défilant (immobile si l'utilisateur limite les animations) -->
+  <div class="ticker">
+    <div class="ticker__track">
+      <ul class="ticker__list" aria-label={content.tickerLabel}>
+        {startups.map((s) => <li>{s.name}</li>)}
+      </ul>
+      <ul class="ticker__list" aria-hidden="true">
+        {startups.map((s) => <li>{s.name}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. Bento : chiffres d'impact + programmes -->
+  <section class="section" aria-labelledby="bento-title">
+    <div class="container">
+      <div class="head-row">
+        <h2 id="bento-title">{content.bentoTitle}</h2>
+        <a class="link-arrow" href={routes.partners[lang]}>{content.bentoLink} <Icon name="arrow-right" /></a>
+      </div>
+      <div class="bento">
+        {stats.map((s, i) => (
+          <div class:list={['cell', 'cell--stat', `cell--${statTone[i]}`]} style={`grid-area: ${statArea[i]}`}>
+            <p class="cell__num">{s.value[lang]}</p>
+            <p class="cell__label">{s.label[lang]}</p>
+          </div>
+        ))}
+        <div class="cell cell--photo" style="grid-area: p">
+          <Image src={duoAtelier} alt={content.atelierAlt} widths={[400, 700]} sizes="(min-width: 64rem) 25vw, 100vw" />
+        </div>
+        {programs.map((p, i) => (
+          <article class:list={['cell', 'cell--program', p.id === 'acceleration' && 'cell--featured frame']} style={`grid-area: ${programArea[i]}`}>
+            <p class="program__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <p class="program__kicker">{p.kicker[lang]}</p>
+            <h3><a href={`${routes.programs[lang]}#${p.id}`}>{p.name[lang]}</a></h3>
+            <p class="program__summary">{p.summary[lang]}</p>
+            <p class="program__facts">{p.duration[lang]}<br /><strong>{p.price[lang]}</strong></p>
+            <span class="program__go" aria-hidden="true">{content.more} <Icon name="arrow-right" /></span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Méthode sur encre -->
+  <section class="section section--ink">
+    <div class="container">
+      <h2>{content.methodTitle}</h2>
+      <ol class="method">
+        {content.method.map((m, i) => (
+          <li>
+            <span class="method__num" aria-hidden="true">{i + 1}</span>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5. Startups à la une + citation -->
+  <section class="section">
+    <div class="container">
+      <div class="head-row">
+        <h2>{content.startupsTitle}</h2>
+        <a class="link-arrow" href={routes.startups[lang]}>{content.startupsCta} <Icon name="arrow-right" /></a>
+      </div>
+      <ul class="featured">
+        {featured.map((s) => (
+          <li class="featured__item">
+            <p class="featured__meta">{sectors[s.sector][lang]} · {s.city}</p>
+            <h3>{s.name}</h3>
+            <p>{s.pitch[lang]}</p>
+            <p class="featured__metric">{s.metric[lang]}</p>
+          </li>
+        ))}
+      </ul>
+      <figure class="quote">
+        <span class="quote__initials" aria-hidden="true">SK</span>
+        <blockquote><p>«&nbsp;{quote.quote[lang]}&nbsp;»</p></blockquote>
+        <figcaption>{quote.author[lang]}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6. Partenaires -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="head-row">
+        <h2>{content.partnersTitle}</h2>
+        <a class="link-arrow" href={`${routes.partners[lang]}#devenir-partenaire`}>{content.partnersCta} <Icon name="arrow-right" /></a>
+      </div>
+      <div class="partners">
+        {partners.slice(0, 6).map((p) => <PartnerLogo {...p} />)}
+      </div>
+      <p class="demo-note">{content.partnersNote}</p>
+    </div>
+  </section>
+
+  <!-- 7. Agenda : dates géantes -->
+  <section class="section">
+    <div class="container">
+      <div class="head-row">
+        <h2>{content.agendaTitle}</h2>
+        <a class="link-arrow" href={routes.news[lang]}>{content.agendaCta} <Icon name="arrow-right" /></a>
+      </div>
+      <ul class="agenda">
+        {upcoming.map((e) => (
+          <li class="agenda__item">
+            <time class="agenda__date" datetime={e.date}>
+              <span class="agenda__day">{formatDate(e.date, lang, { day: '2-digit' })}</span>
+              <span class="agenda__month">{formatDate(e.date, lang, { month: 'long' })}</span>
+            </time>
+            <p class="agenda__type">{e.type[lang]}</p>
+            <h3>{e.title[lang]}</h3>
+            <p>{e.place[lang]} · {e.time[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8. Grand bloc Candidater : toute la case est le lien -->
+  <section class="final">
+    <a class="final__block" href={routes.apply[lang]}>
+      <span class="final__text">
+        <span class="final__kicker">{content.finalKicker}</span>
+        <span class="final__title">{content.finalTitle} <Icon name="arrow-right" /></span>
+        <span class="final__sub">{content.finalText}</span>
+      </span>
+      <span class="final__photo"><Image src={duoFondatrices} alt="" widths={[500, 900]} sizes="(min-width: 64rem) 45vw, 100vw" /></span>
+    </a>
+    <p class="container final__help"><a href={whatsappLink(lang)} target="_blank" rel="noopener"><Icon name="whatsapp" /> {content.finalHelp}</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ── 1. Héros-affiche ───────────────────────────── */
+  .poster { background: var(--color-accent); color: #fff; }
+  .poster :focus-visible { outline-color: #fff; }
+  .poster__inner { container-type: inline-size; padding: 1.5rem var(--gutter) 2rem; }
+  .poster__eyebrow { font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.6rem); padding-bottom: 0.75rem; border-bottom: var(--stroke-bold) solid #fff; }
+  .poster__title { color: #fff; font-weight: 700; text-transform: uppercase; line-height: 0.86; margin-block: 0.75rem 1.5rem; }
+  /* Chaque ligne est calée sur la largeur de l'affiche (unités de conteneur). */
+  .poster__l1, .poster__l2 { display: block; white-space: nowrap; }
+  .poster__l1 { font-size: var(--l1); }
+  .poster__l2 { font-size: var(--l2); }
+  .poster__count { margin-bottom: 2rem; }
+  .poster__row { display: grid; gap: 1.25rem; }
+  .poster__lead { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem); max-width: 40ch; }
+  .poster__cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1.1rem 1.25rem; background: #fff; color: var(--color-accent-dark); text-decoration: none;
+    font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.25rem); line-height: 1.05;
+  }
+  .poster__cta :global(svg) { width: 1.2em; height: 1.2em; flex-shrink: 0; }
+  .poster__cta:hover { background: var(--color-primary); color: #fff; }
+  @media (min-width: 64rem) {
+    /* Sur grand écran, « DE L'IDÉE » prend la taille de la 2e ligne et le compte à rebours
+       occupe l'espace libre à sa droite, posé sur la ligne de base (aucun chevauchement). */
+    .poster__head { position: relative; }
+    .poster__l1 { font-size: 13cqi; }
+    .poster__title { margin-top: 2rem; }
+    .poster__count { position: absolute; right: 0; width: 50%; bottom: calc(var(--l2) * 0.86 + 1.25rem); margin: 0; }
+    .poster__row { grid-template-columns: 1fr 1fr; align-items: end; gap: 3rem; }
+    .poster__inner { padding-block: 2rem 2.5rem; }
+  }
+
+  /* ── 2. Bandeau défilant ────────────────────────── */
+  .ticker { overflow: hidden; background: var(--color-primary); color: var(--color-sun); }
+  .ticker__track { display: flex; width: max-content; animation: ticker 45s linear infinite; }
+  .ticker:hover .ticker__track { animation-play-state: paused; }
+  .ticker__list { list-style: none; display: flex; padding: 0; }
+  .ticker__list li { display: flex; align-items: center; font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem); line-height: 1; padding: 0.85rem 0; white-space: nowrap; }
+  .ticker__list li::after { content: ''; width: 0.4em; height: 0.4em; margin-inline: 0.9em; background: var(--color-accent); }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } }
+
+
+  /* ── 3. Bento ───────────────────────────────────── */
+  .bento {
+    display: grid; gap: 0.75rem;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas: 'a a' 'b b' 'c d' 'p p' 'e e' 'f f' 'g g';
+  }
+  .cell { position: relative; padding: 1.25rem; min-height: 10rem; display: flex; flex-direction: column; overflow: hidden; }
+  .cell--stat { justify-content: flex-end; }
+  .cell__num { font-family: var(--font-heading); font-weight: 700; line-height: 0.85; font-size: clamp(3rem, 2rem + 5vw, 8rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cell__label { margin-top: 0.5rem; font-weight: 600; max-width: 22ch; }
+  .cell--blue { background: var(--color-blue); color: #fff; }
+  .cell--blue .cell__num { color: var(--color-sun); font-size: clamp(6rem, 3rem + 12vw, 15rem); }
+  .cell--sun { background: var(--color-sun); color: var(--color-primary); }
+  .cell--ink { background: var(--color-primary); color: #fff; }
+  .cell--red { background: var(--color-accent); color: #fff; }
+  .cell--photo { padding: 0; min-height: 16rem; }
+  .cell--photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .cell--program { background: var(--color-surface); border: var(--stroke) solid var(--color-primary); gap: 0.5rem; }
+  .cell--program h3 { font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem); font-weight: 700; line-height: 0.95; }
+  .cell--program h3 a { color: inherit; text-decoration: none; }
+  .cell--program h3 a::after { content: ''; position: absolute; inset: 0; } /* toute la case est cliquable */
+  .cell--program:hover { background: var(--color-primary); color: #fff; }
+  .cell--program:hover h3, .cell--program:hover .program__kicker { color: #fff; }
+  .cell--program:focus-within { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+  .cell--program h3 a:focus-visible { outline: none; }
+  .program__num { font-family: var(--font-heading); font-weight: 700; font-size: 3.5rem; line-height: 0.9; color: var(--color-accent); }
+  .program__kicker { font-weight: 600; color: var(--color-text-muted); }
+  .program__summary { max-width: 38ch; }
+  .cell--featured .program__summary { font-size: 1.25rem; }
+  .cell--program:hover .program__summary { color: #fff; }
+  .program__facts { margin-top: auto; padding-top: 0.75rem; border-top: 2px solid currentColor; }
+  .program__go { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; }
+  .cell--featured { --frame-gap: var(--color-bg); margin: 7px; }
+  .cell--featured .program__num { font-size: 5rem; }
+  @media (min-width: 40rem) {
+    .bento { grid-template-columns: repeat(6, 1fr); grid-template-areas: 'a a a b b b' 'a a a c c c' 'd d p p p p' 'e e e f f f' 'g g g f f f'; }
+  }
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-areas:
+        'a a a a a b b b b b b b'
+        'a a a a a p p p c c c c'
+        'd d d e e e e f f f f f'
+        'g g g g g g g f f f f f';
+    }
+    .cell { min-height: 13rem; padding: 1.5rem; }
+  }
+
+  /* ── 4. Méthode ─────────────────────────────────── */
+  .section--ink h2 { font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem); font-weight: 700; line-height: 0.9; padding-bottom: 1rem; border-bottom: var(--stroke-bold) solid #fff; }
+  .method { list-style: none; padding: 0; display: grid; }
+  .method li { padding-block: 1.5rem; border-bottom: 1px solid rgb(255 255 255 / 0.3); }
+  .method__num { display: block; font-family: var(--font-heading); font-weight: 700; font-size: clamp(4rem, 2.5rem + 5vw, 7.5rem); line-height: 0.85; color: var(--color-sun); }
+  .method h3 { margin-block: 0.75rem 0.35rem; font-size: 1.9rem; }
+  .method p { color: rgb(255 255 255 / 0.88); max-width: 32ch; }
+  @media (min-width: 64rem) {
+    .method { grid-template-columns: repeat(4, 1fr); }
+    .method li { padding: 2rem 1.5rem 0 0; border-bottom: 0; }
+    .method li + li { padding-left: 1.5rem; border-left: 1px solid rgb(255 255 255 / 0.3); }
+  }
+
+  /* ── 5. Startups + citation ─────────────────────── */
+  .featured { list-style: none; padding: 0; display: grid; }
+  .featured__item { padding-block: 1.25rem; border-bottom: var(--stroke) solid var(--color-primary); }
+  .featured__item h3 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem); font-weight: 700; line-height: 0.95; margin-block: 0.25rem 0.5rem; }
+  .featured__meta { font-weight: 600; color: var(--color-text-muted); }
+  .featured__metric { margin-top: 0.75rem; font-family: var(--font-heading); font-weight: 700; font-size: 1.5rem; color: var(--color-blue); }
+  @media (min-width: 56rem) {
+    .featured { grid-template-columns: repeat(3, 1fr); border-bottom: var(--stroke) solid var(--color-primary); }
+    .featured__item { border-bottom: 0; padding: 0.5rem 1.75rem 1.75rem; }
+    .featured__item:first-child { padding-left: 0; }
+    .featured__item + .featured__item { border-left: var(--stroke) solid var(--color-primary); }
+  }
+  .quote { margin-top: 3.5rem; display: grid; gap: 1rem; }
+  .quote__initials { display: grid; place-items: center; width: 4rem; height: 4rem; background: var(--color-accent); color: #fff; font-family: var(--font-heading); font-weight: 700; font-size: 1.6rem; }
+  .quote p { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2rem, 1.2rem + 3vw, 4.5rem); line-height: 0.98; color: var(--color-primary); max-width: 24ch; }
+  .quote figcaption { font-weight: 600; color: var(--color-text-muted); }
+  @media (min-width: 64rem) { .quote { grid-template-columns: 5rem 1fr; column-gap: 2rem; } .quote figcaption { grid-column: 2; } }
+
+  /* ── 6. Partenaires ─────────────────────────────── */
+  .partners { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+  @media (min-width: 40rem) { .partners { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .partners { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ── 7. Agenda ──────────────────────────────────── */
+  .agenda { list-style: none; padding: 0; display: grid; gap: 2rem; }
+  .agenda__date { display: flex; align-items: baseline; gap: 0.5rem; line-height: 0.85; }
+  .agenda__day { font-family: var(--font-heading); font-weight: 700; font-size: clamp(5rem, 3rem + 6vw, 9rem); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+  .agenda__month { font-family: var(--font-heading); font-weight: 700; font-size: 1.6rem; }
+  .agenda__type { margin-top: 0.75rem; font-weight: 600; color: var(--color-blue); }
+  .agenda__item h3 { font-size: 1.6rem; margin-block: 0.25rem; }
+  .agenda__item p:last-child { color: var(--color-text-muted); }
+  @media (min-width: 64rem) { .agenda { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ── 8. Grand bloc Candidater ───────────────────── */
+  .final { padding-bottom: 2.5rem; }
+  .final__block { display: grid; background: var(--color-accent); color: #fff; text-decoration: none; overflow: hidden; }
+  .final__block:hover { background: var(--color-accent-dark); }
+  .final__block:focus-visible { outline: 4px solid var(--color-blue); outline-offset: -8px; }
+  .final__text { display: flex; flex-direction: column; gap: 0.5rem; padding: 2rem var(--gutter); }
+  .final__kicker { font-weight: 600; font-size: 1.15rem; }
+  .final__title { display: inline-flex; align-items: center; gap: 0.15em; font-family: var(--font-heading); font-weight: 700; font-size: clamp(4rem, 1rem + 7.5vw, 9rem); line-height: 0.85; text-transform: uppercase; }
+  .final__title :global(svg) { width: 0.8em; height: 0.8em; flex-shrink: 0; }
+  .final__sub { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem); }
+  /* Photo découpée en flèche d'enseigne, pointée vers la droite */
+  .final__photo { position: relative; min-height: 15rem; clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%); }
+  .final__photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .final__help { margin-top: 1rem; }
+  .final__help a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 600; color: var(--color-primary); text-decoration-thickness: 2px; }
+  .final__help :global(svg) { width: 1.4rem; height: 1.4rem; color: #128c4a; }
+  @media (min-width: 64rem) {
+    .final__block { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; }
+    .final__text { padding-block: 3.5rem; justify-content: center; }
+    .final__photo { min-height: 24rem; margin: 2rem 2rem 2rem 0; }
+  }
+</style>

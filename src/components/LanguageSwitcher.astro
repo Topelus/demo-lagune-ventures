@@ -1,0 +1,29 @@
+---
+/** Lien vers la même page dans l'autre langue (masqué si le site est monolingue). */
+import { site, type Locale } from '../site.config';
+import { useTranslations, isMultilingual, routes } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale; alternates?: Partial<Record<Locale, string>> }
+const { lang, alternates = {} } = Astro.props;
+const t = useTranslations(lang);
+const target = site.locales.find((l) => l !== lang) ?? lang;
+const href = alternates[target] ?? routes.home[target];
+---
+{isMultilingual && (
+  <a class="lang-switch" href={href} hreflang={target} lang={target} aria-label={`${t('lang.label')} : ${t('lang.switch')}`}>
+    <Icon name="globe" />
+    <span>{target.toUpperCase()}</span>
+  </a>
+)}
+
+<style>
+  .lang-switch {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 44px; padding: 0.4rem 0.7rem;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none;
+    color: inherit; border: 2px solid currentColor;
+    opacity: 0.9;
+  }
+  .lang-switch:hover { opacity: 1; }
+</style>

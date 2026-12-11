@@ -1,0 +1,167 @@
+---
+/**
+ * Formulaire de candidature (Web3Forms), même comportement que ContactForm :
+ * mode démo sans clé, envoi en arrière-plan avec JS, redirection sans JS.
+ */
+import { site, type Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+import { sectors } from '../data/content';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const key = site.form.web3formsKey;
+const demo = !key;
+const redirect = new URL(routes.thanks[lang], site.url).href;
+const fr = lang === 'fr';
+const L = {
+  legend1: fr ? '1. Vous' : '1. About you',
+  legend2: fr ? '2. Votre entreprise' : '2. Your company',
+  legend3: fr ? '3. Votre candidature' : '3. Your application',
+  role: fr ? 'Fonction dans l’équipe' : 'Role in the team',
+  rolePh: fr ? 'Ex. : cofondatrice, directeur général' : 'E.g. co-founder, CEO',
+  company: fr ? 'Nom de l’entreprise ou du projet' : 'Company or project name',
+  sector: fr ? 'Secteur' : 'Sector',
+  choose: fr ? 'Choisir…' : 'Choose…',
+  other: fr ? 'Autre' : 'Other',
+  city: fr ? 'Ville' : 'City',
+  stage: fr ? 'Stade actuel' : 'Current stage',
+  stages: fr
+    ? ['Prototype ou test en cours', 'Premiers clients payants', 'Revenus réguliers depuis plus de 6 mois']
+    : ['Prototype or pilot under way', 'First paying customers', 'Steady revenue for over 6 months'],
+  program: fr ? 'Programme visé' : 'Program applied for',
+  programs: fr ? ['Incubation « Germe » (6 mois)', 'Accélération « Cap Marché » (4 mois)', 'Je ne sais pas encore'] : ['“Germe” Incubation (6 months)', '“Cap Marché” Acceleration (4 months)', 'Not sure yet'],
+  team: fr ? 'Taille de l’équipe' : 'Team size',
+  pitch: fr ? 'Quel problème résolvez-vous, et pour qui ?' : 'What problem do you solve, and for whom?',
+  pitchHint: fr ? '5 à 10 lignes. Donnez des chiffres si vous en avez : clients, ventes, utilisateurs.' : '5 to 10 lines. Include figures if you have them: customers, sales, users.',
+  link: fr ? 'Lien utile (facultatif)' : 'Useful link (optional)',
+  linkHint: fr ? 'Page Facebook, site, vidéo de présentation…' : 'Facebook page, website, pitch video…',
+  submit: fr ? 'Envoyer ma candidature' : 'Submit my application',
+  success: fr ? 'Merci ! Votre candidature est enregistrée. Vous recevrez un accusé de réception sur WhatsApp sous 48 h.' : 'Thank you! Your application has been received. You will get an acknowledgement on WhatsApp within 48 hours.',
+  demoMsg: fr ? 'Démo : ce formulaire n’est relié à aucune boîte e-mail. Aucune candidature n’a été envoyée.' : 'Demo: this form is not connected to a mailbox. No application was sent.',
+};
+---
+<form
+  class="contact-form apply-form stack"
+  action={demo ? undefined : 'https://api.web3forms.com/submit'}
+  method="post"
+  data-demo={demo ? 'true' : undefined}
+  data-msg-sending={t('form.sending')}
+  data-msg-success={L.success}
+  data-msg-error={t('form.error')}
+  data-msg-demo={L.demoMsg}
+>
+  {!demo && <input type="hidden" name="access_key" value={key} />}
+  <input type="hidden" name="subject" value={fr ? `Candidature cohorte ${site.call.cohort}` : `Application, ${site.call.cohort} cohort`} />
+  <input type="hidden" name="from_name" value={site.name} />
+  <input type="hidden" name="redirect" value={redirect} />
+  <div class="hp-field" aria-hidden="true">
+    <label>Ne pas cocher <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <fieldset>
+    <legend>{L.legend1}</legend>
+    <div class="grid grid--2">
+      <div class="field">
+        <label for="af-name">{t('form.name')} *</label>
+        <input id="af-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+      </div>
+      <div class="field">
+        <label for="af-role">{L.role} *</label>
+        <input id="af-role" name="role" type="text" required maxlength="80" placeholder={L.rolePh} />
+      </div>
+      <div class="field">
+        <label for="af-phone">{t('form.phone')} *</label>
+        <input id="af-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+229 01 …" maxlength="30" />
+      </div>
+      <div class="field">
+        <label for="af-email">{fr ? 'E-mail' : 'Email'} *</label>
+        <input id="af-email" name="email" type="email" autocomplete="email" required maxlength="160" />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{L.legend2}</legend>
+    <div class="grid grid--2">
+      <div class="field">
+        <label for="af-company">{L.company} *</label>
+        <input id="af-company" name="company" type="text" autocomplete="organization" required maxlength="120" />
+      </div>
+      <div class="field">
+        <label for="af-city">{L.city} *</label>
+        <input id="af-city" name="city" type="text" autocomplete="address-level2" required maxlength="80" placeholder="Cotonou, Parakou, Bohicon…" />
+      </div>
+      <div class="field">
+        <label for="af-sector">{L.sector} *</label>
+        <select id="af-sector" name="sector" required>
+          <option value="">{L.choose}</option>
+          {Object.entries(sectors).map(([k, v]) => <option value={k}>{v[lang]}</option>)}
+          <option value="autre">{L.other}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="af-team">{L.team} *</label>
+        <select id="af-team" name="team" required>
+          <option value="">{L.choose}</option>
+          <option>1</option><option>2 – 3</option><option>4 – 10</option><option>11+</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field__label" id="af-stage-label">{L.stage} *</span>
+      <div class="choices" role="radiogroup" aria-labelledby="af-stage-label">
+        {L.stages.map((s, i) => (
+          <label class="choice"><input type="radio" name="stage" value={s} required /> <span>{s}</span></label>
+        ))}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{L.legend3}</legend>
+    <div class="field">
+      <label for="af-program">{L.program} *</label>
+      <select id="af-program" name="program" required>
+        {L.programs.map((p) => <option>{p}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="af-pitch">{L.pitch} *</label>
+      <textarea id="af-pitch" name="pitch" required maxlength="3000" aria-describedby="af-pitch-hint"></textarea>
+      <span class="field__hint" id="af-pitch-hint">{L.pitchHint}</span>
+    </div>
+    <div class="field">
+      <label for="af-link">{L.link}</label>
+      <input id="af-link" name="link" type="url" inputmode="url" maxlength="300" placeholder="https://" aria-describedby="af-link-hint" />
+      <span class="field__hint" id="af-link-hint">{L.linkHint}</span>
+    </div>
+  </fieldset>
+
+  <label class="checkbox">
+    <input type="checkbox" name="consent" value="oui" required />
+    <span>{t('form.consent')} <a href={routes.privacy[lang]}>{t('form.privacy')}</a>.</span>
+  </label>
+
+  <div class="form-status" role="status" aria-live="polite"></div>
+  <button class="btn btn--primary" type={demo ? 'button' : 'submit'}>{L.submit}</button>
+</form>
+
+<script>
+  import '../scripts/forms';
+</script>
+
+<style>
+  .apply-form { background: var(--color-surface); padding: 1.25rem; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 1rem; }
+  fieldset + fieldset { margin-top: 1.75rem; }
+  legend { width: 100%; font-family: var(--font-heading); font-weight: 700; font-size: 1.75rem; line-height: 1; color: var(--color-primary); margin-bottom: 1rem; padding: 0 0 0.5rem; border-bottom: var(--stroke) solid var(--color-primary); }
+  .field__label { font-weight: 600; font-size: 0.95rem; }
+  .choices { display: grid; gap: 0.5rem; }
+  .choice { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.6rem 0.85rem; border: 2px solid var(--color-primary); cursor: pointer; }
+  .choice:has(input:checked) { background: var(--color-primary); color: #fff; }
+  .choice input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-accent); flex-shrink: 0; }
+  .form-status:empty { display: none; }
+  .apply-form .btn { width: 100%; }
+  @media (min-width: 40rem) { .apply-form { padding: 2rem; } .apply-form .btn { width: auto; } }
+</style>

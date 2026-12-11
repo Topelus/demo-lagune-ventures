@@ -1,0 +1,75 @@
+---
+/**
+ * Formulaire de contact (Web3Forms).
+ * - Sans JavaScript : envoi classique puis redirection vers la page « merci ».
+ * - Avec JavaScript : envoi en arrière-plan + message de confirmation.
+ * - Sans clé Web3Forms (site.form.web3formsKey vide) : MODE DÉMO, rien n'est envoyé
+ *   (le bouton n'envoie rien sans JS : aucune donnée ne part, même dans l'URL).
+ * Anti-spam : champ piège (honeypot) `botcheck`.
+ */
+import { site, type Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+
+interface Props { lang: Locale; subject?: string }
+const { lang, subject } = Astro.props;
+const t = useTranslations(lang);
+const key = site.form.web3formsKey;
+const demo = !key;
+const redirect = new URL(routes.thanks[lang], site.url).href;
+const defaultSubject = subject ?? (lang === 'fr' ? `Nouvelle demande depuis ${site.name}` : `New request from ${site.name}`);
+---
+<form
+  class="contact-form stack"
+  action={demo ? undefined : 'https://api.web3forms.com/submit'}
+  method="post"
+  data-demo={demo ? 'true' : undefined}
+  data-msg-sending={t('form.sending')}
+  data-msg-success={t('form.success')}
+  data-msg-error={t('form.error')}
+  data-msg-demo={t('form.demo')}
+>
+  {!demo && <input type="hidden" name="access_key" value={key} />}
+  <input type="hidden" name="subject" value={defaultSubject} />
+  <input type="hidden" name="from_name" value={site.name} />
+  <input type="hidden" name="redirect" value={redirect} />
+  <div class="hp-field" aria-hidden="true">
+    <label>Ne pas cocher <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="grid grid--2">
+    <div class="field">
+      <label for="cf-name">{t('form.name')} *</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+    </div>
+    <div class="field">
+      <label for="cf-phone">{t('form.phone')} *</label>
+      <input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+229 01 …" maxlength="30" />
+    </div>
+  </div>
+  <div class="field">
+    <label for="cf-email">{t('form.email')}</label>
+    <input id="cf-email" name="email" type="email" autocomplete="email" maxlength="160" />
+  </div>
+  <div class="field">
+    <label for="cf-message">{t('form.message')} *</label>
+    <textarea id="cf-message" name="message" required maxlength="3000"></textarea>
+  </div>
+  <label class="checkbox">
+    <input type="checkbox" name="consent" value="oui" required />
+    <span>{t('form.consent')} <a href={routes.privacy[lang]}>{t('form.privacy')}</a>.</span>
+  </label>
+
+  <div class="form-status" role="status" aria-live="polite"></div>
+  <button class="btn btn--primary" type={demo ? 'button' : 'submit'}>{t('form.submit')}</button>
+</form>
+
+<script>
+  import '../scripts/forms';
+</script>
+
+<style>
+  .contact-form { background: var(--color-surface); padding: 1.25rem; }
+  .form-status:empty { display: none; }
+  .contact-form .btn { width: 100%; }
+  @media (min-width: 40rem) { .contact-form { padding: 2rem; } .contact-form .btn { width: auto; } }
+</style>

@@ -1,0 +1,60 @@
+---
+/**
+ * Mentions légales + politique de confidentialité (modèle).
+ * ⚠️ À adapter pour chaque client (raison sociale, RCCM, IFU, responsable de publication).
+ * Cadre : Code du numérique du Bénin (loi n° 2017-20) et APDP. Faire relire si besoin.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, type Locale } from '../site.config';
+import { routes } from '../i18n/ui';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const c = site.contact;
+const address = [c.address.street, c.address.district, c.address.city].filter(Boolean).join(', ');
+---
+<BaseLayout lang={lang} title={lang === 'fr' ? 'Confidentialité et mentions légales' : 'Privacy and legal notice'} alternates={routes.privacy}>
+  <section class="section">
+    <div class="container prose">
+      {lang === 'fr' ? (
+        <>
+          <h1>Confidentialité et mentions légales</h1>
+          <h2>Éditeur du site</h2>
+          <p>{site.legalName}, {address}, Bénin. Structure fictive de démonstration : pas de RCCM ni d'IFU. Téléphone : {c.phoneDisplay}. E-mail : <a href={`mailto:${c.email}`}>{c.email}</a>. Site de démonstration conçu par Kanvo Studio.</p>
+          <h2>Hébergement</h2>
+          <p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis (cloudflare.com).</p>
+          <h2>Données collectées</h2>
+          <p>Lorsque vous utilisez le formulaire de contact ou de candidature, nous recevons les informations saisies (nom, téléphone, e-mail, informations sur votre entreprise et votre message). Ces données servent uniquement à répondre à votre demande et à étudier votre candidature. Elles ne sont ni vendues ni cédées.</p>
+          <ul>
+            <li><strong>Transmission :</strong> les messages sont acheminés par e-mail via le service Web3Forms.</li>
+            <li><strong>Durée de conservation :</strong> 3 ans maximum après le dernier échange.</li>
+            <li><strong>Vos droits :</strong> accès, rectification, opposition et suppression, en écrivant à <a href={`mailto:${c.email}`}>{c.email}</a>. Vous pouvez aussi saisir l'Autorité de protection des données personnelles (APDP, apdp.bj).</li>
+          </ul>
+          <h2>Cookies</h2>
+          <p>Ce site n'utilise pas de cookies publicitaires ni de traceurs.</p>
+          <h2>WhatsApp</h2>
+          <p>Le bouton WhatsApp ouvre l'application WhatsApp (Meta). Les échanges sont alors soumis aux conditions de WhatsApp.</p>
+        </>
+      ) : (
+        <>
+          <h1>Privacy and legal notice</h1>
+          <h2>Publisher</h2>
+          <p>{site.legalName}, {address}, Benin. Fictional organisation for demonstration purposes: no trade register or tax ID. Phone: {c.phoneDisplay}. Email: <a href={`mailto:${c.email}`}>{c.email}</a>.</p>
+          <h2>Hosting</h2>
+          <p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (cloudflare.com).</p>
+          <h2>Data we collect</h2>
+          <p>When you use the contact or application form, we receive the details you enter (name, phone, email, information about your company and your message). We only use this data to answer your request. We never sell or share it.</p>
+          <ul>
+            <li><strong>Transfer:</strong> messages are delivered by email through the Web3Forms service.</li>
+            <li><strong>Retention:</strong> up to 3 years after our last exchange.</li>
+            <li><strong>Your rights:</strong> access, correction, objection and deletion by writing to <a href={`mailto:${c.email}`}>{c.email}</a>. You may also contact Benin's data protection authority (APDP, apdp.bj).</li>
+          </ul>
+          <h2>Cookies</h2>
+          <p>This website uses no advertising cookies or trackers.</p>
+          <h2>WhatsApp</h2>
+          <p>The WhatsApp button opens WhatsApp (Meta). Conversations are then subject to WhatsApp's terms.</p>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
