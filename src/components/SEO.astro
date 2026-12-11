@@ -18,8 +18,8 @@ interface Props {
 }
 
 const { title, description, lang, alternates = {}, image = site.ogImage, type = 'website' } = Astro.props;
-// Un concept non officiel n'est JAMAIS indexé.
-const noindex = Astro.props.noindex || site.concept.enabled;
+// Un concept non officiel ou une démo publiée n'est JAMAIS indexé.
+const noindex = Astro.props.noindex || site.concept.enabled || site.demo.enabled;
 
 const fullTitle = title === site.name ? `${site.name} | ${site.tagline[lang]}` : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;

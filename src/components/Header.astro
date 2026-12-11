@@ -80,7 +80,7 @@ const c = site.contact;
   if (menu && openBtn && closeBtn) {
     openBtn.setAttribute('role', 'button');
     closeBtn.setAttribute('role', 'button');
-    const others = () => document.querySelectorAll<HTMLElement>('body > header, body > main, body > footer, .skip-link');
+    const others = () => document.querySelectorAll<HTMLElement>('body > header, body > main, body > footer, .skip-link, .demo-banner');
     const setOpen = (open: boolean) => {
       menu.classList.toggle('is-open', open);
       openBtn.setAttribute('aria-expanded', String(open));

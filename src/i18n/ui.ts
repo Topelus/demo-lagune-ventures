@@ -146,6 +146,7 @@ export const ogLocale: Record<Locale, string> = { fr: 'fr_FR', en: 'en_US' };
 
 /** Lien WhatsApp avec message prérempli (encodé). */
 export function whatsappLink(lang: Locale, message?: string): string {
-  const text = message ?? site.contact.whatsappMessage[lang];
+  // Démo : chaque lien WhatsApp arrive chez Kanvo Studio, avec le message de la démo.
+  const text = site.demo.enabled ? site.contact.whatsappMessage[lang] : message ?? site.contact.whatsappMessage[lang];
   return `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }

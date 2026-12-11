@@ -3,7 +3,8 @@
  *  CONFIGURATION DU SITE : Lagune Ventures (DÉMO, structure fictive)
  * ─────────────────────────────────────────────────────────────
  * Lagune Ventures n'existe pas : c'est la démo « SAE » de Kanvo Studio.
- * Coordonnées volontairement factices (numéro 01 00 00 00 00).
+ * Coordonnées de contact : celles de Kanvo Studio (la démo est publiée pour
+ * trouver des clients). Adresse postale fictive et générique.
  * Les composants (en-tête, pied de page, SEO, WhatsApp, formulaires,
  * données structurées) lisent ce fichier automatiquement.
  */
@@ -34,16 +35,16 @@ export const site = {
   defaultLocale: 'fr' as Locale,
 
   contact: {
-    phone: '+2290100000000',
-    phoneDisplay: '+229 01 00 00 00 00',
-    whatsapp: '2290100000000',
+    phone: '+2290157398522',
+    phoneDisplay: '+229 01 57 39 85 22',
+    whatsapp: '2290157398522',
     whatsappMessage: {
-      fr: "Bonjour Lagune Ventures, je vous écris depuis votre site et je souhaite des informations sur vos programmes.",
-      en: "Hello Lagune Ventures, I'm writing from your website and would like information about your programs.",
+      fr: "Bonjour Kanvo Studio, j'ai vu votre démo Lagune Ventures (incubateur) et je voudrais un site comme celui-ci.",
+      en: "Hello Kanvo Studio, I saw your Lagune Ventures demo (incubator) and I would like a website like this one.",
     },
-    email: 'contact@laguneventures.bj',
+    email: 'contact.kanvostudio@gmail.com',
     address: {
-      street: 'Immeuble Les Palmes, 2e étage',
+      street: '',
       district: 'Haie Vive',
       city: 'Cotonou',
       region: 'Littoral',
@@ -51,7 +52,7 @@ export const site = {
       country: 'BJ',
     },
     geo: { lat: 6.3537, lng: 2.4012 },
-    mapsUrl: 'https://maps.google.com/?q=6.3537,2.4012',
+    mapsUrl: 'https://maps.google.com/?q=Haie+Vive,+Cotonou',
   },
 
   /** Horaires (format schema.org). */
@@ -99,8 +100,17 @@ export const site = {
     realName: '',
   },
 
-  /** Crédit en pied de page. */
-  credit: { name: 'Kanvo Studio', url: 'https://kanvostudio.com' },
+  /**
+   * Démo publiée : bandeau « Site de démonstration » en haut de chaque page,
+   * aucune indexation (noindex + robots.txt Disallow), pas de données structurées,
+   * et tous les liens WhatsApp portent le message ci-dessus (adressé à Kanvo Studio).
+   */
+  demo: {
+    enabled: true,
+  },
+
+  /** Crédit en pied de page (lien WhatsApp de Kanvo Studio : pas de domaine inventé). */
+  credit: { name: 'Kanvo Studio', url: 'https://wa.me/2290157398522' },
 } as const;
 
 export type Site = typeof site;

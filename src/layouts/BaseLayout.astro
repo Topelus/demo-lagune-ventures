@@ -15,7 +15,7 @@ import '../styles/theme.css';
 import '../styles/global.css';
 
 import { site, type Locale } from '../site.config';
-import { htmlLang, useTranslations } from '../i18n/ui';
+import { htmlLang, useTranslations, whatsappLink } from '../i18n/ui';
 import SEO from '../components/SEO.astro';
 import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
 import Header from '../components/Header.astro';
@@ -34,6 +34,10 @@ interface Props {
 
 const { lang, title, description = site.description[lang], alternates, image, noindex, whatsappMessage } = Astro.props;
 const t = useTranslations(lang);
+const demoBanner = {
+  fr: { text: 'Site de démonstration : Lagune Ventures est une entreprise fictive. Conçu par Kanvo Studio.', cta: 'Vous voulez le même ? WhatsApp' },
+  en: { text: 'Demo website: Lagune Ventures is a fictional company. Designed by Kanvo Studio.', cta: 'Want the same? WhatsApp' },
+}[lang];
 ---
 <!doctype html>
 <html lang={htmlLang[lang]}>
@@ -45,11 +49,17 @@ const t = useTranslations(lang);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <SEO title={title} description={description} lang={lang} alternates={alternates} image={image} noindex={noindex} />
-    <LocalBusinessSchema lang={lang} />
+    {!site.demo.enabled && <LocalBusinessSchema lang={lang} />}
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#contenu">{t('skip')}</a>
+    {site.demo.enabled && (
+      <div class="demo-banner" role="note">
+        <p class="demo-banner__text">{demoBanner.text}</p>
+        <a class="demo-banner__cta" href={whatsappLink(lang)} target="_blank" rel="noopener">{demoBanner.cta} <span aria-hidden="true">→</span></a>
+      </div>
+    )}
     {site.concept.enabled && (
       <div class="concept-banner" role="note">
         {t('concept.banner')} <strong>{site.concept.realName || site.name}</strong>.
@@ -64,6 +74,20 @@ const t = useTranslations(lang);
 </html>
 
 <style>
+  /* Bandeau démo : aplat jaune, texte encre (contraste ≈ 10:1), trait épais comme le reste de « L'affiche » */
+  .demo-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem;
+    padding: 0.65rem var(--gutter); background: var(--color-sun); color: var(--color-primary);
+    border-bottom: var(--stroke) solid var(--color-primary); line-height: 1.3;
+  }
+  .demo-banner__text { margin: 0; font-weight: 600; font-size: 0.95rem; max-width: none; }
+  .demo-banner__cta {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0.35rem 0.9rem;
+    background: var(--color-primary); color: #fff; text-decoration: none;
+    font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; white-space: nowrap;
+  }
+  .demo-banner__cta:hover { background: var(--color-accent-dark); }
+  .demo-banner__cta:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
   .concept-banner {
     padding: 0.5rem 1rem; text-align: center; font-size: 0.85rem; line-height: 1.4;
     background: #fff4d6; color: #5a3d00; border-bottom: 1px solid #e8c873;
